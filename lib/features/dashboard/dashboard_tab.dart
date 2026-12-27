@@ -47,8 +47,9 @@ class DashboardTab extends StatelessWidget {
 
   List<FlSpot> _cumulativeSpots(GeebyState state) {
     final start = state.currentCycleStart;
-    final days =
-        (DateTime.now().difference(start).inDays + 1).clamp(2, 31).toInt();
+    final days = (DateTime.now().difference(start).inDays + 1)
+        .clamp(2, 31)
+        .toInt();
     final daily = List<double>.filled(days, 0);
     for (final t in state.cycleTransactions) {
       if (t.status == 'confirmed' &&
@@ -73,7 +74,7 @@ class DashboardTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final s = GeebyStrings.of(context);
     final greeting = _greeting(s);
 
@@ -81,11 +82,10 @@ class DashboardTab extends StatelessWidget {
       builder: (context, state) {
         final recent = state.transactions.take(5).toList();
         final reviewItems = state.needsReviewTransactions;
-        final upcoming = state.recurringItems
-            .where((r) => !r.paidThisCycle)
-            .toList()
-          ..sort((a, b) =>
-              _daysUntil(a.dueDay).compareTo(_daysUntil(b.dueDay)));
+        final upcoming =
+            state.recurringItems.where((r) => !r.paidThisCycle).toList()..sort(
+              (a, b) => _daysUntil(a.dueDay).compareTo(_daysUntil(b.dueDay)),
+            );
 
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -113,214 +113,179 @@ class DashboardTab extends StatelessWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                child: _HeroCard(
-                  state: state,
-                  spots: _cumulativeSpots(state),
-                  onEditBudget: () => _openQuickBudgetSheet(context),
-                )
-                    .animate()
-                    .fadeIn(duration: 320.ms)
-                    .slideY(begin: 0.04, curve: Curves.easeOutCubic),
+                child:
+                    _HeroCard(
+                          state: state,
+                          spots: _cumulativeSpots(state),
+                          onEditBudget: () => _openQuickBudgetSheet(context),
+                        )
+                        .animate()
+                        .fadeIn(duration: 320.ms)
+                        .slideY(begin: 0.04, curve: Curves.easeOutCubic),
               ),
             ),
 
-            // ── Safe-to-Spend Today Pill Card ──
+            // ── Safe-to-Spend Today (Cairo Paper Sage-Tinted Card 1:1) ──
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: Builder(
-                  builder: (context) {
-                    final s = GeebyStrings.of(context);
-                    final dailyCap = state.dailySafeAllowance;
-                    final usedRatio = dailyCap > 0
-                        ? (state.todayExpensesEgp / dailyCap).clamp(0.0, 1.0)
-                        : 0.0;
-                    final safeColor = usedRatio >= 1.0
-                        ? GeebyColors.expenseDark
-                        : GeebyColors.incomeDark;
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                child:
+                    Builder(
+                          builder: (context) {
+                            final s = GeebyStrings.of(context);
+                            final sage = GeebyColors.sage(isDark);
+                            final sageBg = GeebyColors.sageTint(isDark);
 
-                    return LiquidGlassCard(
-                      borderRadius: 22,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 46,
-                            height: 46,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                CircularProgressIndicator(
-                                  value: (1.0 - usedRatio).clamp(0.0, 1.0),
-                                  strokeWidth: 4.5,
-                                  backgroundColor:
-                                      safeColor.withValues(alpha: 0.14),
-                                  valueColor: AlwaysStoppedAnimation(safeColor),
-                                ),
-                                Text(
-                                  '${((1.0 - usedRatio).clamp(0.0, 1.0) * 100).round()}%',
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 13),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.safeTodayTitle,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withValues(alpha: 0.62),
-                                      ),
-                                ),
-                                const SizedBox(height: 2),
-                                AnimatedAmountText(
-                                  amount: state.safeToSpendToday,
-                                  blurred: state.privacyBlurEnabled,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium!
-                                      .copyWith(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                ),
-                                Text(
-                                  '${s.dailyAllowance} ${formatMoney(dailyCap, isEnglish: s.isEnglish)} • ${s.spentToday} ${formatMoney(state.todayExpensesEgp, isEnglish: s.isEnglish)}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        fontSize: 11,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withValues(alpha: 0.55),
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF003824)
-                                  : GeebyColors.emeraldTint,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              '${state.daysRemainingInCycle} ${s.daysLeft}',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: isDark
-                                    ? GeebyColors.mintGlow
-                                    : GeebyColors.onEmeraldTint,
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 16,
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ).animate().fadeIn(delay: 140.ms).slideY(begin: 0.05),
+                              decoration: BoxDecoration(
+                                color: sageBg,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: sage.withValues(alpha: 0.25),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          s.safeTodayTitle,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: sage,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        AnimatedAmountText(
+                                          amount: state.safeToSpendToday,
+                                          blurred: state.privacyBlurEnabled,
+                                          style: GeebyTypography.serif(
+                                            size: 24,
+                                            weight: FontWeight.w700,
+                                            color: GeebyColors.ink(isDark),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 7,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: GeebyColors.card(isDark),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: sage.withValues(alpha: 0.28),
+                                        width: 1.0,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${state.daysRemainingInCycle} ${s.daysLeft}',
+                                      style: GeebyTypography.mono(
+                                        size: 11.5,
+                                        weight: FontWeight.w600,
+                                        color: sage,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        )
+                        .animate()
+                        .fadeIn(delay: 110.ms, duration: 360.ms)
+                        .slideY(begin: 0.04),
               ),
             ),
 
-            // ── Quick actions rail ──
+            // ── Quick actions rail (Cairo Paper Rounded Square Cards) ──
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 92,
+                height: 84,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    _ActionOrb(
-                      icon: CupertinoIcons.doc_on_clipboard_fill,
-                      label: s.actionPaste,
-                      color: accent,
-                      onTap: onOpenSmartPaste,
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.plus,
-                      label: s.actionAdd,
-                      color: GeebyColors.sandGold,
-                      onTap: onOpenManualAdd,
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.calendar_today,
-                      label: s.actionCommitments,
-                      color: const Color(0xFFB583FF),
-                      onTap: () =>
-                          _push(context, const CommitmentsScreen()),
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.gauge,
-                      label: s.actionBudgets,
-                      color: const Color(0xFFFF9F6B),
-                      onTap: () =>
-                          _push(context, const CategoryBudgetsScreen()),
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.person_2_fill,
-                      label: s.actionDebts,
-                      color: GeebyColors.incomeDark,
-                      onTap: () => _push(context, const DebtsSplitScreen()),
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.star_fill,
-                      label: s.actionSavings,
-                      color: GeebyColors.selfTransferDark,
-                      onTap: () => _push(context, const SavingsGoalsScreen()),
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.airplane,
-                      label: s.actionTrips,
-                      color: const Color(0xFF00B4D8),
-                      onTap: () => _push(context, const TripsTagsScreen()),
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.wand_stars,
-                      label: s.actionRules,
-                      color: const Color(0xFF9B5DE5),
-                      onTap: () => _push(context, const SmartRulesScreen()),
-                    ),
-                    _ActionOrb(
-                      icon: CupertinoIcons.lock_shield_fill,
-                      label: s.actionSecurity,
-                      color: GeebyColors.expenseDark,
-                      onTap: () =>
-                          _push(context, const SecurityBackupScreen()),
-                    ),
-                  ]
-                      .animate(interval: 45.ms)
-                      .fadeIn(delay: 200.ms, duration: 350.ms)
-                      .slideX(begin: 0.15, curve: Curves.easeOutCubic),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children:
+                      [
+                            _ActionOrb(
+                              icon: CupertinoIcons.doc_on_clipboard_fill,
+                              label: s.actionPaste,
+                              color: GeebyColors.terra(isDark),
+                              onTap: onOpenSmartPaste,
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.plus_circle_fill,
+                              label: s.actionAdd,
+                              color: GeebyColors.ink(isDark),
+                              onTap: onOpenManualAdd,
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.calendar_today,
+                              label: s.actionCommitments,
+                              color: GeebyColors.amber(isDark),
+                              onTap: () =>
+                                  _push(context, const CommitmentsScreen()),
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.gauge,
+                              label: s.actionBudgets,
+                              color: GeebyColors.sage(isDark),
+                              onTap: () =>
+                                  _push(context, const CategoryBudgetsScreen()),
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.person_2_fill,
+                              label: s.actionDebts,
+                              color: GeebyColors.cobalt(isDark),
+                              onTap: () =>
+                                  _push(context, const DebtsSplitScreen()),
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.star_fill,
+                              label: s.actionSavings,
+                              color: GeebyColors.sage(isDark),
+                              onTap: () =>
+                                  _push(context, const SavingsGoalsScreen()),
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.airplane,
+                              label: s.actionTrips,
+                              color: GeebyColors.terra(isDark),
+                              onTap: () =>
+                                  _push(context, const TripsTagsScreen()),
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.wand_stars,
+                              label: s.actionRules,
+                              color: GeebyColors.cobalt(isDark),
+                              onTap: () =>
+                                  _push(context, const SmartRulesScreen()),
+                            ),
+                            _ActionOrb(
+                              icon: CupertinoIcons.lock_shield_fill,
+                              label: s.actionSecurity,
+                              color: GeebyColors.amber(isDark),
+                              onTap: () =>
+                                  _push(context, const SecurityBackupScreen()),
+                            ),
+                          ]
+                          .animate(interval: 40.ms)
+                          .fadeIn(delay: 160.ms, duration: 360.ms)
+                          .slideY(begin: 0.06, curve: Curves.easeOutCubic),
                 ),
               ),
             ),
@@ -335,9 +300,7 @@ class DashboardTab extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF2B2212)
-                            : GeebyColors.goldTint,
+                        color: GeebyColors.amberTint(isDark),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: GeebyColors.sandGold.withValues(alpha: 0.35),
@@ -370,9 +333,7 @@ class DashboardTab extends StatelessWidget {
                               children: [
                                 Text(
                                   s.needsReviewTitle(reviewItems.length),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
+                                  style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: isDark
@@ -382,14 +343,13 @@ class DashboardTab extends StatelessWidget {
                                 ),
                                 Text(
                                   s.needsReviewSub,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
+                                  style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
-                                        color: (isDark
-                                                ? Colors.white
-                                                : GeebyColors.onGoldTint)
-                                            .withValues(alpha: 0.78),
+                                        color:
+                                            (isDark
+                                                    ? Colors.white
+                                                    : GeebyColors.onGoldTint)
+                                                .withValues(alpha: 0.78),
                                       ),
                                 ),
                               ],
@@ -431,15 +391,13 @@ class DashboardTab extends StatelessWidget {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'الأقساط القادمة',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
+                                  s.upcomingCommitments,
+                                  style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(fontSize: 14.5),
                                 ),
                               ),
                               Text(
-                                'الكل',
+                                s.all,
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
@@ -465,8 +423,8 @@ class DashboardTab extends StatelessWidget {
                                     ),
                                     child: Text(
                                       _daysUntil(item.dueDay) == 0
-                                          ? 'اليوم'
-                                          : 'بعد ${_daysUntil(item.dueDay)} يوم',
+                                          ? s.today
+                                          : s.inDays(_daysUntil(item.dueDay)),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
@@ -487,10 +445,14 @@ class DashboardTab extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    formatMoney(item.amount),
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
+                                    formatMoney(
+                                      item.amount,
+                                      isEnglish: s.isEnglish,
+                                    ),
+                                    style: GeebyTypography.mono(
+                                      size: 13,
+                                      weight: FontWeight.w600,
+                                      color: GeebyColors.ink(isDark),
                                     ),
                                   ),
                                 ],
@@ -512,10 +474,11 @@ class DashboardTab extends StatelessWidget {
                   children: [
                     Text(
                       s.recentTransactions,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      style: GeebyTypography.serif(
+                        size: 18,
+                        weight: FontWeight.w700,
+                        color: GeebyColors.ink(isDark),
+                      ),
                     ),
                     CupertinoButton(
                       padding: EdgeInsets.zero,
@@ -570,19 +533,20 @@ class DashboardTab extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
                 sliver: SliverToBoxAdapter(
-                  child: TransactionGroup(
-                    children: [
-                      for (final tx in recent)
-                        TransactionTileCard(
-                          tx: tx,
-                          blurred: state.privacyBlurEnabled,
-                          onTap: () => _openReviewSheet(context, tx),
-                        ),
-                    ],
-                  )
-                      .animate()
-                      .fadeIn(delay: 320.ms, duration: 400.ms)
-                      .slideY(begin: 0.05),
+                  child:
+                      TransactionGroup(
+                            children: [
+                              for (final tx in recent)
+                                TransactionTileCard(
+                                  tx: tx,
+                                  blurred: state.privacyBlurEnabled,
+                                  onTap: () => _openReviewSheet(context, tx),
+                                ),
+                            ],
+                          )
+                          .animate()
+                          .fadeIn(delay: 320.ms, duration: 400.ms)
+                          .slideY(begin: 0.05),
                 ),
               ),
           ],
@@ -612,12 +576,16 @@ class DashboardTab extends StatelessWidget {
         value: context.read<GeebyCubit>(),
         child: BlocBuilder<GeebyCubit, GeebyState>(
           builder: (ctx, state) => LiquidGlassSheetContainer(
-            title: en ? 'Billing Cycle & Budget' : 'تعديل الميزانية ودورة الشهر',
+            title: en
+                ? 'Billing Cycle & Budget'
+                : 'تعديل الميزانية ودورة الشهر',
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GeebyCupertinoSliderRow(
-                  label: en ? 'Cycle Start (Salary Day)' : 'بداية الشهر (يوم المرتب)',
+                  label: en
+                      ? 'Cycle Start (Salary Day)'
+                      : 'بداية الشهر (يوم المرتب)',
                   valueLabel: en
                       ? 'Day ${state.billingCycleStartDay}'
                       : 'يوم ${state.billingCycleStartDay}',
@@ -635,8 +603,7 @@ class DashboardTab extends StatelessWidget {
                   min: 3000,
                   max: 60000,
                   divisions: 57,
-                  onChanged: (v) =>
-                      ctx.read<GeebyCubit>().setMonthlyBudget(v),
+                  onChanged: (v) => ctx.read<GeebyCubit>().setMonthlyBudget(v),
                 ),
                 const SizedBox(height: 12),
                 GeebyPrimaryButton(
@@ -675,46 +642,48 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final s = GeebyStrings.of(context);
-    final remaining =
-        (state.monthlyBudget - state.monthlyExpenses).clamp(0.0, 9999999.0);
+    final remaining = (state.monthlyBudget - state.monthlyExpenses).clamp(
+      0.0,
+      9999999.0,
+    );
     final pctUsed = (state.budgetProgress * 100).clamp(0.0, 999.0);
-    final over = state.budgetProgress > 0.85;
+    final terra = GeebyColors.terra(isDark);
+    final terraTint = GeebyColors.terraTint(isDark);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: BoxDecoration(
-        color: GeebyColors.emeraldDeep,
+        color: GeebyColors.card(isDark),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF2D303D),
-          width: 0.9,
-        ),
+        border: Border.all(color: GeebyColors.border(isDark), width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: GeebyColors.emeraldDeep.withValues(
+              alpha: isDark ? 0.22 : 0.04,
+            ),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: Green live dot + label on start, Dark budget pill on end
+          // Row 1: Editorial uppercase label on start, Terracotta budget pill on end
           Row(
             children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: GeebyColors.incomeDark,
-                ),
-              ),
-              const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  s.monthlyExpenses,
+                  s.monthlyExpenses.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFFA8AABB),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
+                  style: TextStyle(
+                    color: GeebyColors.muted(isDark),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: s.isEnglish ? 0.7 : 0,
                   ),
                 ),
               ),
@@ -727,28 +696,24 @@ class _HeroCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: GeebyColors.obsidianSurface,
+                    color: terraTint,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: const Color(0xFF2D303D),
-                      width: 0.8,
-                    ),
                   ),
                   child: Text(
                     '${s.budget} ${formatMoney(state.monthlyBudget, isEnglish: s.isEnglish)} • ${s.day} ${state.billingCycleStartDay}',
-                    style: const TextStyle(
-                      color: Color(0xFFD6D8E4),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: GeebyTypography.mono(
+                      size: 10.5,
+                      weight: FontWeight.w600,
+                      color: terra,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // Row 2: Big Amount on start + Inline Emerald Sparkline on end
+          // Row 2: Big Editorial Amount on start + Terracotta Sparkline on end
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -756,17 +721,17 @@ class _HeroCard extends StatelessWidget {
                 child: AnimatedAmountText(
                   amount: state.monthlyExpenses,
                   blurred: state.privacyBlurEnabled,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
+                  style: GeebyTypography.serif(
+                    size: 35,
+                    weight: FontWeight.w700,
+                    color: GeebyColors.ink(isDark),
+                    letterSpacing: -0.8,
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               SizedBox(
-                width: 108,
+                width: 104,
                 height: 36,
                 child: LineChart(
                   LineChartData(
@@ -779,22 +744,18 @@ class _HeroCard extends StatelessWidget {
                       LineChartBarData(
                         spots: state.monthlyExpenses > 0
                             ? spots
-                            : const [
-                                FlSpot(0, 1),
-                                FlSpot(1, 1),
-                                FlSpot(2, 1),
-                              ],
+                            : const [FlSpot(0, 1), FlSpot(1, 1), FlSpot(2, 1)],
                         isCurved: true,
                         curveSmoothness: 0.3,
-                        barWidth: 2.2,
-                        color: GeebyColors.incomeDark,
+                        barWidth: 2.3,
+                        color: terra,
                         dotData: FlDotData(
                           show: true,
                           checkToShowDot: (spot, barData) =>
                               spot == barData.spots.last,
                           getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                            radius: 3.2,
-                            color: GeebyColors.incomeDark,
+                            radius: 3.4,
+                            color: terra,
                             strokeWidth: 0,
                           ),
                         ),
@@ -802,7 +763,7 @@ class _HeroCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  duration: const Duration(milliseconds: 500),
+                  duration: const Duration(milliseconds: 700),
                   curve: Curves.easeOutCubic,
                 ),
               ),
@@ -810,20 +771,20 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Row 3: Thin Emerald Progress Bar
+          // Row 3: Crisp Terracotta Progress Bar
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: state.budgetProgress),
-              duration: const Duration(milliseconds: 600),
+              duration: const Duration(milliseconds: 540),
               curve: Curves.easeOutCubic,
               builder: (context, v, _) => LinearProgressIndicator(
                 value: v,
-                minHeight: 5,
-                backgroundColor: GeebyColors.obsidianSurface,
-                valueColor: AlwaysStoppedAnimation(
-                  over ? GeebyColors.expenseDark : GeebyColors.incomeDark,
-                ),
+                minHeight: 6,
+                backgroundColor: isDark
+                    ? GeebyColors.darkElevated
+                    : GeebyColors.lightBg,
+                valueColor: AlwaysStoppedAnimation(terra),
               ),
             ),
           ),
@@ -835,51 +796,65 @@ class _HeroCard extends StatelessWidget {
                 s.isEnglish
                     ? '${pctUsed.toStringAsFixed(1)}% used'
                     : 'استهلكت ${pctUsed.toStringAsFixed(1)}%',
-                style: const TextStyle(
-                  color: Color(0xFFA8AABB),
+                style: TextStyle(
+                  color: GeebyColors.muted(isDark),
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               Text(
                 '${formatMoney(remaining, isEnglish: s.isEnglish)} ${s.remaining}',
-                style: const TextStyle(
-                  color: GeebyColors.sandGold,
+                style: TextStyle(
+                  color: GeebyColors.muted(isDark),
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Container(
-            height: 0.8,
-            color: const Color(0xFF2D303D),
-          ),
+          Container(height: 0.8, color: GeebyColors.border(isDark)),
           const SizedBox(height: 14),
 
-          // Row 4: Clean 3-column summary (flat, no nested box)
-          Row(
-            children: [
-              _HeroStat(
-                label: s.income,
-                amount: state.monthlyIncome,
-                blurred: state.privacyBlurEnabled,
-                color: GeebyColors.incomeDark,
-              ),
-              _HeroStat(
-                label: s.selfTransfers,
-                amount: state.monthlySelfTransfers,
-                blurred: state.privacyBlurEnabled,
-                color: GeebyColors.selfTransferDark,
-              ),
-              _HeroStat(
-                label: s.freeToSpend,
-                amount: state.freeToSpendRemaining,
-                blurred: state.privacyBlurEnabled,
-                color: Colors.white,
-              ),
-            ],
+          // Row 4: Flat 3-column Cairo Paper summary with outline icons & hairline dividers
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                _HeroStat(
+                  icon: CupertinoIcons.arrow_down_left,
+                  label: s.income,
+                  amount: state.monthlyIncome,
+                  blurred: state.privacyBlurEnabled,
+                  color: GeebyColors.sage(isDark),
+                  prefix: state.monthlyIncome > 0 ? '+' : '',
+                  isFirst: true,
+                ),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: GeebyColors.border(isDark),
+                ),
+                _HeroStat(
+                  icon: CupertinoIcons.arrow_right_arrow_left,
+                  label: s.isEnglish ? 'Transfers' : 'تحويلات',
+                  amount: state.monthlySelfTransfers,
+                  blurred: state.privacyBlurEnabled,
+                  color: GeebyColors.cobalt(isDark),
+                ),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: GeebyColors.border(isDark),
+                ),
+                _HeroStat(
+                  icon: CupertinoIcons.checkmark_shield,
+                  label: s.isEnglish ? 'Free' : 'حر للصرف',
+                  amount: state.freeToSpendRemaining,
+                  blurred: state.privacyBlurEnabled,
+                  color: GeebyColors.ink(isDark),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -889,44 +864,79 @@ class _HeroCard extends StatelessWidget {
 
 class _HeroStat extends StatelessWidget {
   const _HeroStat({
+    required this.icon,
     required this.label,
     required this.amount,
     required this.blurred,
     required this.color,
+    this.prefix = '',
+    this.isFirst = false,
   });
 
+  final IconData icon;
   final String label;
   final double amount;
   final bool blurred;
   final Color color;
+  final String prefix;
+  final bool isFirst;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final rawNum = formatMoney(amount, isEnglish: true).replaceFirst('EGP ', '');
+
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFFA8AABB),
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: isFirst ? 0 : 12,
+          end: 6,
+          top: 2,
+          bottom: 2,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 13.5, color: color),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: GeebyColors.muted(isDark),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-          AnimatedAmountText(
-            amount: amount,
-            blurred: blurred,
-            style: TextStyle(
-              color: color,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+            const SizedBox(height: 6),
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(
+                sigmaX: blurred ? 7 : 0,
+                sigmaY: blurred ? 7 : 0,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '$prefix$rawNum',
+                  maxLines: 1,
+                  style: GeebyTypography.mono(
+                    size: 15.5,
+                    weight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -956,7 +966,7 @@ class _ActionOrbState extends State<_ActionOrb> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 14),
+      padding: const EdgeInsetsDirectional.only(end: 10),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => setState(() => _pressed = true),
@@ -967,48 +977,40 @@ class _ActionOrbState extends State<_ActionOrb> {
           widget.onTap();
         },
         child: AnimatedScale(
-          scale: _pressed ? 0.9 : 1,
+          scale: _pressed ? 0.94 : 1,
           duration: const Duration(milliseconds: 120),
-          child: SizedBox(
-            width: 72,
-            child: Column(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isDark ? GeebyColors.darkCard : Colors.white,
-                    border: Border.all(
-                      color: isDark
-                          ? GeebyColors.darkBorder
-                          : GeebyColors.lightBorder,
-                      width: 1.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: GeebyColors.emeraldDeep
-                            .withValues(alpha: isDark ? 0.14 : 0.03),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
+          child: Container(
+            width: 82,
+            height: 76,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            decoration: BoxDecoration(
+              color: GeebyColors.card(isDark),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: GeebyColors.border(isDark), width: 1.0),
+              boxShadow: [
+                BoxShadow(
+                  color: GeebyColors.emeraldDeep.withValues(
+                    alpha: isDark ? 0.16 : 0.03,
                   ),
-                  child: Icon(
-                    widget.icon,
-                    size: 21,
-                    color: isDark ? Colors.white : GeebyColors.emeraldDeep,
-                  ),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
                 ),
-                const SizedBox(height: 7),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.icon, size: 21, color: widget.color),
+                const SizedBox(height: 6),
                 Text(
                   widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
+                    color: GeebyColors.ink(isDark),
                   ),
                 ),
               ],
@@ -1062,31 +1064,44 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
     final titleSize = lerpDouble(24, 18, smoothT)!;
     final blurSigma = lerpDouble(0, 24, smoothT)!;
 
-    final bgColor = isDark
-        ? GeebyColors.darkBg.withValues(alpha: 0.78 * smoothT)
-        : Colors.white.withValues(alpha: 0.84 * smoothT);
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.10 * smoothT)
-        : Colors.black.withValues(alpha: 0.06 * smoothT);
+    final bgColor = GeebyColors.bg(isDark).withValues(alpha: 0.90 * smoothT);
+    final borderColor = GeebyColors.border(isDark).withValues(alpha: smoothT);
 
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: Container(
           padding: EdgeInsets.fromLTRB(
-            20,
+            16,
             topInset + lerpDouble(10, 6, smoothT)!,
-            20,
+            16,
             lerpDouble(12, 8, smoothT)!,
           ),
           decoration: BoxDecoration(
             color: bgColor,
-            border: Border(
-              bottom: BorderSide(color: borderColor, width: 0.7),
-            ),
+            border: Border(bottom: BorderSide(color: borderColor, width: 0.8)),
           ),
           child: Row(
             children: [
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: GeebyColors.border(isDark),
+                    width: 1.0,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
+                  child: Image.asset(
+                    'assets/icon/geeby_icon.png',
+                    width: lerpDouble(38, 32, smoothT)!,
+                    height: lerpDouble(38, 32, smoothT)!,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1097,19 +1112,14 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                       Opacity(
                         opacity: (1.0 - (smoothT / 0.85)).clamp(0.0, 1.0),
                         child: SizedBox(
-                          height: lerpDouble(18, 0, smoothT),
+                          height: lerpDouble(16, 0, smoothT),
                           child: Text(
                             greetingText,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  fontSize: 12.5,
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.56),
+                                  color: GeebyColors.muted(isDark),
                                 ),
                           ),
                         ),
@@ -1120,9 +1130,7 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                       children: [
                         Text(
                           appName,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
                                 fontSize: titleSize,
                                 fontWeight: FontWeight.w800,
@@ -1130,7 +1138,7 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          appName == 'Geeby' ? 'جيبي' : 'Geeby',
+                          appName == 'Geeby' ? 'جَيْبي' : 'Geeby',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -1141,8 +1149,7 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                         if (smoothT > 0.25) ...[
                           const SizedBox(width: 8),
                           Opacity(
-                            opacity:
-                                ((smoothT - 0.25) / 0.75).clamp(0.0, 1.0),
+                            opacity: ((smoothT - 0.25) / 0.75).clamp(0.0, 1.0),
                             child: Transform.translate(
                               offset: Offset(0, (1.0 - smoothT) * 8),
                               child: Container(
@@ -1151,9 +1158,7 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF003824)
-                                      : GeebyColors.emeraldTint,
+                                  color: GeebyColors.terraTint(isDark),
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: AnimatedAmountText(
@@ -1183,13 +1188,26 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                 onTap: onToggleBlur,
               ),
               const SizedBox(width: 8),
-              LiquidGlassCircleButton(
-                size: lerpDouble(38, 34, smoothT)!,
-                iconSize: lerpDouble(17, 15.5, smoothT)!,
-                icon: isDark
-                    ? CupertinoIcons.sun_max_fill
-                    : CupertinoIcons.moon_stars_fill,
-                onTap: onToggleTheme,
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onToggleTheme();
+                },
+                child: Container(
+                  width: lerpDouble(38, 34, smoothT)!,
+                  height: lerpDouble(38, 34, smoothT)!,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: GeebyColors.terra(isDark),
+                  ),
+                  child: Icon(
+                    isDark
+                        ? CupertinoIcons.sun_max_fill
+                        : CupertinoIcons.moon_stars_fill,
+                    size: lerpDouble(17, 15.5, smoothT)!,
+                    color: isDark ? GeebyColors.darkBg : Colors.white,
+                  ),
+                ),
               ),
             ],
           ),

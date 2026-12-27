@@ -23,8 +23,6 @@ class DebtsSplitScreen extends StatefulWidget {
 }
 
 class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
-  String _tab = 'owed_to_me';
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -37,48 +35,28 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
         body: SafeArea(
           child: BlocBuilder<GeebyCubit, GeebyState>(
             builder: (context, state) {
-              final items = state.debtItems.where((d) {
-                if (_tab == 'owed_to_me') return d.isOwedToMe;
-                return !d.isOwedToMe;
-              }).toList();
+              final items = state.debtItems;
 
               return Column(
                 children: [
+                  // Header (1:1 Cairo Paper Debts & Split)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                     child: Row(
                       children: [
                         LiquidGlassCircleButton(
                           icon: s.backChevron,
                           onTap: () => Navigator.pop(context),
                         ),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                en ? 'Debts & Split' : 'ليك وعليك',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                              ),
-                              Text(
-                                en ? 'ليك وعليك' : 'Debts & Split',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      fontSize: 11,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.50),
-                                    ),
-                              ),
-                            ],
+                          child: Text(
+                            en ? 'Debts & Split' : 'ليك وعليك',
+                            style: GeebyTypography.serif(
+                              size: 24,
+                              weight: FontWeight.w700,
+                              color: GeebyColors.ink(isDark),
+                            ),
                           ),
                         ),
                         GestureDetector(
@@ -91,16 +69,14 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark
-                                  ? GeebyColors.mintGlow
-                                  : GeebyColors.emeraldDeep,
+                              color: GeebyColors.ink(isDark),
                             ),
                             child: Icon(
                               CupertinoIcons.plus,
                               size: 19,
                               color: isDark
-                                  ? GeebyColors.emeraldDeep
-                                  : Colors.white,
+                                  ? GeebyColors.darkBg
+                                  : GeebyColors.lightCard,
                             ),
                           ),
                         ),
@@ -108,35 +84,41 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
                     child: Row(
                       children: [
                         Expanded(
-                          child: LiquidGlassCard(
-                            borderRadius: 22,
+                          child: Container(
                             padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: GeebyColors.sageTint(isDark),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: GeebyColors.sage(isDark)
+                                    .withValues(alpha: 0.25),
+                              ),
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  en ? 'Owed to me' : 'ليك عند الناس',
+                                  en ? 'Owed to You' : 'ليك عند الناس',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: GeebyColors.incomeDark,
+                                    fontWeight: FontWeight.w700,
+                                    color: GeebyColors.sage(isDark),
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 AnimatedAmountText(
                                   amount: state.totalOwedToMe,
+                                  prefix: state.totalOwedToMe > 0 ? '+' : '',
                                   blurred: state.privacyBlurEnabled,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium!
-                                      .copyWith(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                  style: GeebyTypography.serif(
+                                    size: 22,
+                                    weight: FontWeight.w700,
+                                    color: GeebyColors.ink(isDark),
+                                  ),
                                 ),
                               ],
                             ),
@@ -144,62 +126,53 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: LiquidGlassCard(
-                            borderRadius: 22,
+                          child: Container(
                             padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: GeebyColors.terraTint(isDark),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: GeebyColors.terra(isDark)
+                                    .withValues(alpha: 0.25),
+                              ),
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  en ? 'I owe others' : 'عليك للناس',
+                                  en ? 'You Owe' : 'عليك للناس',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: GeebyColors.expenseDark,
+                                    fontWeight: FontWeight.w700,
+                                    color: GeebyColors.terra(isDark),
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 AnimatedAmountText(
                                   amount: state.totalIOwe,
+                                  prefix: state.totalIOwe > 0 ? '-' : '',
                                   blurred: state.privacyBlurEnabled,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium!
-                                      .copyWith(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                  style: GeebyTypography.serif(
+                                    size: 22,
+                                    weight: FontWeight.w700,
+                                    color: GeebyColors.ink(isDark),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ),
                       ],
-                    ).animate().fadeIn(duration: 340.ms).slideY(begin: 0.05),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                    child: GeebySlidingSegment<String>(
-                      values: {
-                        'owed_to_me': en
-                            ? 'Owed to me (${state.debtItems.where((d) => d.isOwedToMe).length})'
-                            : 'ليك عند صحابك (${state.debtItems.where((d) => d.isOwedToMe).length})',
-                        'i_owe': en
-                            ? 'I owe (${state.debtItems.where((d) => !d.isOwedToMe).length})'
-                            : 'عليك لصحابك (${state.debtItems.where((d) => !d.isOwedToMe).length})',
-                      },
-                      selected: _tab,
-                      onChanged: (v) => setState(() => _tab = v),
-                    ),
+                    ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04),
                   ),
                   Expanded(
                     child: items.isEmpty
                         ? Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
                             child: Align(
                               alignment: Alignment.topCenter,
                               child: LiquidGlassCard(
-                                borderRadius: 26,
+                                borderRadius: 22,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 24,
                                   vertical: 34,
@@ -234,159 +207,35 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
                               ).animate().fadeIn(duration: 300.ms),
                             ),
                           )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+                        : ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 2, 16, 40),
                             physics: const BouncingScrollPhysics(),
-                            itemCount: items.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (context, i) {
-                              final item = items[i];
-                              final color = item.isOwedToMe
-                                  ? GeebyColors.incomeDark
-                                  : GeebyColors.expenseDark;
-                              return LiquidGlassCard(
-                                borderRadius: 20,
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 21,
-                                          backgroundColor: isDark
-                                              ? color.withValues(alpha: 0.18)
-                                              : (item.isOwedToMe
-                                                  ? GeebyColors.emeraldTint
-                                                  : GeebyColors.expenseTint),
-                                          child: Text(
-                                            item.personName.isNotEmpty
-                                                ? item.personName[0]
-                                                    .toUpperCase()
-                                                : '?',
-                                            style: TextStyle(
-                                              color: color,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              HapticFeedback.selectionClick();
-                                              _openAddSheet(
-                                                context,
-                                                existing: item,
-                                              );
-                                            },
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  item.personName,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .titleMedium
-                                                      ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        decoration: item
-                                                                .isSettled
-                                                            ? TextDecoration
-                                                                .lineThrough
-                                                            : null,
-                                                      ),
-                                                ),
-                                                if (item.reason.isNotEmpty)
-                                                  Text(
-                                                    item.reason,
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .bodySmall,
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${item.isOwedToMe ? '+' : '-'}${formatMoney(item.amount, isEnglish: en)}',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 15,
-                                            color: color,
-                                          ),
-                                        ),
-                                      ],
+                            children: [
+                              GeebyGroupedSection(
+                                header: en ? 'Active Splits' : 'المبالغ النشطة',
+                                children: [
+                                  for (final item in items)
+                                    _DebtSplitPaperRow(
+                                      item: item,
+                                      isDark: isDark,
+                                      en: en,
+                                      onTapRow: () {
+                                        HapticFeedback.selectionClick();
+                                        _openAddSheet(context, existing: item);
+                                      },
+                                      onToggleSettle: () {
+                                        HapticFeedback.lightImpact();
+                                        context
+                                            .read<GeebyCubit>()
+                                            .settleDebtItem(item);
+                                      },
+                                      onDelete: () => context
+                                          .read<GeebyCubit>()
+                                          .deleteDebtItem(item.id),
                                     ),
-                                    const SizedBox(height: 12),
-                                    Divider(
-                                      height: 1,
-                                      color: isDark
-                                          ? GeebyColors.darkBorder
-                                          : GeebyColors.lightBorder,
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            HapticFeedback.lightImpact();
-                                            context
-                                                .read<GeebyCubit>()
-                                                .settleDebtItem(item);
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 14,
-                                              vertical: 7,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isDark
-                                                  ? const Color(0xFF003824)
-                                                  : GeebyColors.emeraldTint,
-                                              borderRadius:
-                                                  BorderRadius.circular(999),
-                                            ),
-                                            child: Text(
-                                              item.isSettled
-                                                  ? (en
-                                                      ? 'Settled ✓'
-                                                      : 'تمت التسوية ✓')
-                                                  : (en ? 'Settle' : 'تسوية'),
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                                color: isDark
-                                                    ? GeebyColors.mintGlow
-                                                    : GeebyColors.onEmeraldTint,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        GeebyEditDeleteActions(
-                                          itemTitle: item.personName,
-                                          onEdit: () => _openAddSheet(
-                                            context,
-                                            existing: item,
-                                          ),
-                                          onDelete: () => context
-                                              .read<GeebyCubit>()
-                                              .deleteDebtItem(item.id),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              )
-                                  .animate()
-                                  .fadeIn(delay: (45 * i).ms)
-                                  .slideY(begin: 0.05);
-                            },
+                                ],
+                              ).animate().fadeIn(delay: 80.ms).slideY(begin: 0.04),
+                            ],
                           ),
                   ),
                 ],
@@ -406,7 +255,7 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
       text: existing != null ? existing.amount.toStringAsFixed(0) : '',
     );
     final reasonCtrl = TextEditingController(text: existing?.reason ?? '');
-    bool owedToMe = existing?.isOwedToMe ?? (_tab == 'owed_to_me');
+    bool owedToMe = existing?.isOwedToMe ?? true;
 
     showGeebyGlassSheet<void>(
       context: context,
@@ -502,6 +351,151 @@ class _DebtsSplitScreenState extends State<DebtsSplitScreen> {
                   }
                   Navigator.pop(sheetCtx);
                 },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _DebtSplitPaperRow extends StatelessWidget {
+  const _DebtSplitPaperRow({
+    required this.item,
+    required this.isDark,
+    required this.en,
+    required this.onTapRow,
+    required this.onToggleSettle,
+    required this.onDelete,
+  });
+
+  final DebtItem item;
+  final bool isDark;
+  final bool en;
+  final VoidCallback onTapRow;
+  final VoidCallback onToggleSettle;
+  final VoidCallback onDelete;
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) {
+      return parts.first.substring(0, parts.first.length.clamp(1, 2)).toUpperCase();
+    }
+    return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final owedToMe = item.isOwedToMe;
+    final badgeBg = owedToMe
+        ? GeebyColors.sageTint(isDark)
+        : GeebyColors.terraTint(isDark);
+    final badgeFg = owedToMe
+        ? GeebyColors.sage(isDark)
+        : GeebyColors.terra(isDark);
+    final avatarBg = owedToMe
+        ? GeebyColors.elevated(isDark)
+        : GeebyColors.terraTint(isDark);
+    final avatarFg = owedToMe
+        ? GeebyColors.ink(isDark)
+        : GeebyColors.terra(isDark);
+
+    final statusSub = owedToMe
+        ? (en ? 'Owes you' : 'ليك عنده')
+        : (en ? 'You owe' : 'عليك ليه');
+    final subtitle = item.reason.isNotEmpty
+        ? '${item.reason} • $statusSub'
+        : statusSub;
+
+    return Dismissible(
+      key: ValueKey('debt_${item.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        color: GeebyColors.terra(isDark),
+        child: const Icon(CupertinoIcons.trash_fill, color: Colors.white),
+      ),
+      onDismissed: (_) => onDelete(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTapRow,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: avatarBg,
+                child: Text(
+                  _initials(item.personName),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: avatarFg,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.personName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: GeebyColors.ink(isDark),
+                        decoration: item.isSettled
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: GeebyColors.muted(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              GestureDetector(
+                onTap: onToggleSettle,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: badgeFg.withValues(alpha: 0.30),
+                    ),
+                  ),
+                  child: Text(
+                    item.isSettled
+                        ? (en ? 'Settled ✓' : 'تم ✓')
+                        : '${owedToMe ? '+' : '-'}${formatMoney(item.amount, isEnglish: en)}',
+                    style: GeebyTypography.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: badgeFg,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

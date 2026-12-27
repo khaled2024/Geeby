@@ -68,7 +68,7 @@ class _GeebyAppState extends State<GeebyApp> {
                 : const OnboardingScreen();
 
         return MaterialApp(
-          title: 'جيبي',
+          title: 'جَيْبي',
           debugShowCheckedModeBanner: false,
           locale: state.localeCode == 'en'
               ? const Locale('en', 'US')

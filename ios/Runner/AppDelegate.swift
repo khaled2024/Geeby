@@ -2,13 +2,16 @@ import AppIntents
 import Flutter
 import UIKit
 import Vision
+import WidgetKit
 
-// MARK: - Persistent Local Ingestion Queue (iOS)
+// MARK: - Persistent Local Ingestion Queue & Widget Sync (iOS)
 
 final class GeebyIosIngestionQueue: NSObject, FlutterStreamHandler {
   static let shared = GeebyIosIngestionQueue()
 
   private let storageKey = "geeby_ios_pending_messages"
+  private let actionKey = "geeby_ios_pending_shortcut_action"
+  private let appGroupId = "group.com.geeby.shared"
   private let lock = NSLock()
   private var eventSink: FlutterEventSink?
 
@@ -70,9 +73,48 @@ final class GeebyIosIngestionQueue: NSObject, FlutterStreamHandler {
     return items
   }
 
+  func setPendingShortcutAction(_ action: String) {
+    lock.lock()
+    UserDefaults.standard.set(action, forKey: actionKey)
+    lock.unlock()
+  }
+
+  func consumePendingShortcutAction() -> String? {
+    lock.lock()
+    let action = UserDefaults.standard.string(forKey: actionKey)
+    if action != nil {
+      UserDefaults.standard.removeObject(forKey: actionKey)
+    }
+    lock.unlock()
+    return action
+  }
+
+  func updateWidgetData(_ args: [String: Any]) {
+    let defaults = UserDefaults(suiteName: appGroupId) ?? UserDefaults.standard
+    defaults.set(args["safeToSpendToday"] as? Double ?? 0.0, forKey: "safeToSpendToday")
+    defaults.set(args["remainingBudget"] as? Double ?? 0.0, forKey: "remainingBudget")
+    defaults.set(args["monthlyExpenses"] as? Double ?? 0.0, forKey: "monthlyExpenses")
+    defaults.set(args["daysRemaining"] as? Int ?? 0, forKey: "daysRemaining")
+    defaults.set(args["privacyHidden"] as? Bool ?? false, forKey: "privacyHidden")
+    defaults.set(args["localeCode"] as? String ?? "ar", forKey: "localeCode")
+    defaults.synchronize()
+    if #available(iOS 14.0, *) {
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+  }
+
   @discardableResult
   func handleIncomingUrl(_ url: URL) -> Bool {
     guard url.scheme?.lowercased() == "geeby" else { return false }
+    let host = url.host?.lowercased() ?? ""
+    if host == "quick-add" || host == "quick_add" {
+      setPendingShortcutAction("quick_add")
+      return true
+    }
+    if host == "paste-sms" || host == "paste_sms" {
+      setPendingShortcutAction("paste_sms")
+      return true
+    }
     guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
       return false
     }
@@ -88,13 +130,13 @@ final class GeebyIosIngestionQueue: NSObject, FlutterStreamHandler {
   }
 }
 
-// MARK: - Apple Shortcuts AppIntent (iOS 16+)
+// MARK: - Apple Shortcuts AppIntents (iOS 16+ — Back Tap & Action Button Ready)
 
 @available(iOS 16.0, *)
 struct LogTransactionIntent: AppIntent {
-  static var title: LocalizedStringResource = "تسجيل معاملة في جيبي"
+  static var title: LocalizedStringResource = "تسجيل معاملة في جَيْبي"
   static var description = IntentDescription(
-    "يستقبل نص رسالة البنك أو InstaPay ويسجل المعاملة تلقائياً في تطبيق جيبي في الخلفية."
+    "يستقبل نص رسالة البنك أو InstaPay ويسجل المعاملة تلقائياً في تطبيق جَيْبي في الخلفية."
   )
   static var openAppWhenRun: Bool = false
 
@@ -110,7 +152,35 @@ struct LogTransactionIntent: AppIntent {
       title: sender ?? "iOS Shortcuts",
       packageName: "ios.shortcuts"
     )
-    return .result(dialog: "تم حفظ المعاملة في جيبي بنجاح")
+    return .result(dialog: "تم حفظ المعاملة في جَيْبي بنجاح")
+  }
+}
+
+@available(iOS 16.0, *)
+struct OpenQuickAddIntent: AppIntent {
+  static var title: LocalizedStringResource = "إضافة مصروف سريع في جَيْبي"
+  static var description = IntentDescription(
+    "يفتح شاشة إضافة المصروف السريع في جَيْبي مباشرة (مناسب لـ Back Tap وAction Button)."
+  )
+  static var openAppWhenRun: Bool = true
+
+  func perform() async throws -> some IntentResult {
+    GeebyIosIngestionQueue.shared.setPendingShortcutAction("quick_add")
+    return .result()
+  }
+}
+
+@available(iOS 16.0, *)
+struct OpenPasteSmsIntent: AppIntent {
+  static var title: LocalizedStringResource = "لصق رسالة بنك في جَيْبي"
+  static var description = IntentDescription(
+    "يفتح شاشة لصق رسالة البنك أو InstaPay مباشرة في جَيْبي."
+  )
+  static var openAppWhenRun: Bool = true
+
+  func perform() async throws -> some IntentResult {
+    GeebyIosIngestionQueue.shared.setPendingShortcutAction("paste_sms")
+    return .result()
   }
 }
 
@@ -125,6 +195,24 @@ struct GeebyAppShortcuts: AppShortcutsProvider {
       ],
       shortTitle: "تسجيل معاملة",
       systemImageName: "wallet.pass.fill"
+    )
+    AppShortcut(
+      intent: OpenQuickAddIntent(),
+      phrases: [
+        "أضف مصروف في \(.applicationName)",
+        "Quick add in \(.applicationName)",
+      ],
+      shortTitle: "إضافة مصروف سريع",
+      systemImageName: "plus.circle.fill"
+    )
+    AppShortcut(
+      intent: OpenPasteSmsIntent(),
+      phrases: [
+        "الصق رسالة بنك في \(.applicationName)",
+        "Paste bank SMS in \(.applicationName)",
+      ],
+      shortTitle: "لصق رسالة بنك",
+      systemImageName: "doc.on.clipboard.fill"
     )
   }
 }
@@ -167,6 +255,13 @@ struct GeebyAppShortcuts: AppShortcutsProvider {
       switch call.method {
       case "drainPendingNotifications":
         result(GeebyIosIngestionQueue.shared.drainAll())
+      case "consumePendingShortcutAction":
+        result(GeebyIosIngestionQueue.shared.consumePendingShortcutAction())
+      case "updateHomeWidget":
+        if let args = call.arguments as? [String: Any] {
+          GeebyIosIngestionQueue.shared.updateWidgetData(args)
+        }
+        result(true)
       case "isNotificationAccessGranted":
         result(true)
       case "isBatteryOptimizationIgnored":

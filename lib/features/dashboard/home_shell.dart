@@ -36,6 +36,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkPendingShortcutAction();
+      context.read<GeebyCubit>().syncHomeWidget();
+    });
+  }
+
+  Future<void> _checkPendingShortcutAction() async {
+    if (!mounted) return;
+    final action =
+        await context.read<GeebyCubit>().consumePendingShortcutAction();
+    if (!mounted || action == null) return;
+    if (action == 'paste_sms') {
+      _openQuickAdd(initialTab: 0);
+    } else if (action == 'quick_add') {
+      _openQuickAdd(initialTab: 1);
+    }
   }
 
   @override
@@ -51,7 +67,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       context.read<GeebyCubit>()
         ..refreshPlatformStatus()
         ..drainNativeQueue()
-        ..checkClipboardForTransaction();
+        ..checkClipboardForTransaction()
+        ..syncHomeWidget();
+      _checkPendingShortcutAction();
     }
   }
 
@@ -213,18 +231,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       Expanded(
                         child: LiquidGlassCard(
                           borderRadius: 32,
-                          blur: 34,
+                          blur: 0,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 5,
                           ),
-                          tintColor: isDark
-                              ? const Color(0xFF151927).withValues(alpha: 0.88)
-                              : Colors.white.withValues(alpha: 0.94),
-                          borderColor: isDark
-                              ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.07),
-                          shadowOpacity: isDark ? 0.34 : 0.10,
+                          tintColor: GeebyColors.card(isDark),
+                          borderColor: GeebyColors.border(isDark),
+                          shadowOpacity: isDark ? 0.30 : 0.06,
                           child: SizedBox(
                             height: 52,
                             child: Row(
@@ -311,19 +325,19 @@ class _ComposeGlassOrbState extends State<_ComposeGlassOrb> {
           height: 56,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isDark ? GeebyColors.mintGlow : GeebyColors.emeraldDeep,
+            color: GeebyColors.ink(isDark),
             boxShadow: [
               BoxShadow(
                 color: GeebyColors.emeraldDeep
-                    .withValues(alpha: isDark ? 0.35 : 0.22),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+                    .withValues(alpha: isDark ? 0.35 : 0.18),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
           child: Icon(
             CupertinoIcons.plus,
-            color: isDark ? GeebyColors.emeraldDeep : Colors.white,
+            color: isDark ? GeebyColors.darkBg : GeebyColors.lightCard,
             size: 24,
           ),
         ),
@@ -348,12 +362,9 @@ class _DockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor =
-        isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
-    final activeBg =
-        isDark ? const Color(0xFF003824) : GeebyColors.emeraldTint;
-    final inactiveColor =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.52);
+    final activeColor = GeebyColors.terra(isDark);
+    final activeBg = GeebyColors.terraTint(isDark);
+    final inactiveColor = GeebyColors.muted(isDark);
 
     return Expanded(
       child: GestureDetector(

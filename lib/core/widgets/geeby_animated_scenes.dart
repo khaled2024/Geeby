@@ -158,7 +158,7 @@ class _GeebyScenePainter extends CustomPainter {
             ..shader = const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF1D2133), Color(0xFF111420)],
+              colors: [Color(0xFF27231F), Color(0xFF1C1917)],
             ).createShader(backCardRect.outerRect),
         );
         canvas.restore();
@@ -230,12 +230,12 @@ class _GeebyScenePainter extends CustomPainter {
               end: Alignment.bottomCenter,
               colors: isDark
                   ? [
-                      const Color(0xFF18A979).withValues(alpha: 0.72),
-                      const Color(0xFF0F8A5F).withValues(alpha: 0.90),
+                      const Color(0xFFE06D44).withValues(alpha: 0.72),
+                      const Color(0xFFA6411E).withValues(alpha: 0.90),
                     ]
                   : [
-                      const Color(0xFF18A979).withValues(alpha: 0.85),
-                      const Color(0xFF0F8A5F).withValues(alpha: 0.96),
+                      const Color(0xFFE06D44).withValues(alpha: 0.85),
+                      const Color(0xFFA6411E).withValues(alpha: 0.96),
                     ],
             ).createShader(pocketRect.outerRect),
         );
@@ -301,7 +301,7 @@ class _GeebyScenePainter extends CustomPainter {
           Paint()
             ..shader = RadialGradient(
               colors: [
-                const Color(0xFFB583FF).withValues(alpha: isDark ? 0.24 : 0.16),
+                const Color(0xFFE06D44).withValues(alpha: isDark ? 0.24 : 0.16),
                 primary.withValues(alpha: isDark ? 0.10 : 0.06),
                 Colors.transparent,
               ],
@@ -347,7 +347,7 @@ class _GeebyScenePainter extends CustomPainter {
           calRect,
           Paint()
             ..color = isDark
-                ? const Color(0xFF1F243D).withValues(alpha: 0.94)
+                ? const Color(0xFF27231F).withValues(alpha: 0.94)
                 : Colors.white.withValues(alpha: 0.96),
         );
         canvas.drawRRect(
@@ -371,7 +371,7 @@ class _GeebyScenePainter extends CustomPainter {
           headerRect,
           Paint()
             ..shader = const LinearGradient(
-              colors: [Color(0xFF18A979), Color(0xFF0F8A5F)],
+              colors: [Color(0xFFE06D44), Color(0xFFA6411E)],
             ).createShader(headerRect.outerRect),
         );
 
@@ -386,7 +386,7 @@ class _GeebyScenePainter extends CustomPainter {
               ),
               const Radius.circular(3),
             ),
-            Paint()..color = isDark ? Colors.white70 : const Color(0xFF2B3154),
+            Paint()..color = isDark ? Colors.white70 : const Color(0xFF1C1917),
           );
         }
 
@@ -414,7 +414,7 @@ class _GeebyScenePainter extends CustomPainter {
                 Offset(dx, dy),
                 3.0,
                 Paint()
-                  ..color = (isDark ? Colors.white : const Color(0xFF3E4668))
+                  ..color = (isDark ? Colors.white : const Color(0xFF6B655E))
                       .withValues(alpha: 0.22),
               );
             }
@@ -528,11 +528,11 @@ class _GeebyScenePainter extends CustomPainter {
               colors: isDark
                   ? [
                       Colors.white.withValues(alpha: 0.16),
-                      const Color(0xFF282E58).withValues(alpha: 0.65),
+                      const Color(0xFF27231F).withValues(alpha: 0.75),
                     ]
                   : [
                       Colors.white.withValues(alpha: 0.94),
-                      const Color(0xFFF3F4FF).withValues(alpha: 0.90),
+                      const Color(0xFFF7F3EC).withValues(alpha: 0.94),
                     ],
             ).createShader(jr),
         );
@@ -568,7 +568,7 @@ class _GeebyScenePainter extends CustomPainter {
           ),
           Paint()
             ..shader = const LinearGradient(
-              colors: [Color(0xFF18A979), Color(0xFF0F8A5F)],
+              colors: [Color(0xFFE06D44), Color(0xFFA6411E)],
             ).createShader(
               Rect.fromCenter(
                 center: Offset(center.dx, jr.top),
@@ -616,7 +616,7 @@ class _GeebyScenePainter extends CustomPainter {
           Paint()
             ..shader = RadialGradient(
               colors: [
-                const Color(0xFF00B4D8).withValues(alpha: isDark ? 0.24 : 0.16),
+                const Color(0xFF2B59C3).withValues(alpha: isDark ? 0.24 : 0.16),
                 primary.withValues(alpha: isDark ? 0.10 : 0.06),
                 Colors.transparent,
               ],
@@ -640,7 +640,7 @@ class _GeebyScenePainter extends CustomPainter {
         canvas.drawRRect(
           ticketRect.shift(const Offset(0, 6)),
           Paint()
-            ..color = const Color(0xFF00B4D8).withValues(alpha: 0.18)
+            ..color = const Color(0xFF2B59C3).withValues(alpha: 0.18)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
         );
         canvas.drawRRect(
@@ -651,12 +651,12 @@ class _GeebyScenePainter extends CustomPainter {
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      const Color(0xFF222A45),
-                      const Color(0xFF192038),
+                      const Color(0xFF27231F),
+                      const Color(0xFF1C1917),
                     ]
                   : [
                       Colors.white.withValues(alpha: 0.98),
-                      const Color(0xFFF0F8FF),
+                      const Color(0xFFF7F3EC),
                     ],
             ).createShader(ticketRect.outerRect),
         );
@@ -665,7 +665,7 @@ class _GeebyScenePainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.1
-            ..color = const Color(0xFF00B4D8).withValues(alpha: 0.35),
+            ..color = const Color(0xFF2B59C3).withValues(alpha: 0.35),
         );
 
         // Ticket accent stripe + stub dotted line + mini bars
@@ -676,7 +676,7 @@ class _GeebyScenePainter extends CustomPainter {
             topLeft: const Radius.circular(14),
             bottomLeft: const Radius.circular(14),
           ),
-          Paint()..color = const Color(0xFF00B4D8),
+          Paint()..color = const Color(0xFF2B59C3),
         );
         // Stub dotted vertical divider
         final stubX = tr.right - tr.width * 0.30;
@@ -703,7 +703,7 @@ class _GeebyScenePainter extends CustomPainter {
             const Radius.circular(3),
           ),
           Paint()
-            ..color = (isDark ? Colors.white : const Color(0xFF3E4668))
+            ..color = (isDark ? Colors.white : const Color(0xFF6B655E))
                 .withValues(alpha: 0.22),
         );
         // Golden destination dot on stub
@@ -797,12 +797,12 @@ class _GeebyScenePainter extends CustomPainter {
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      const Color(0xFF232946),
-                      const Color(0xFF171C32),
+                      const Color(0xFF27231F),
+                      const Color(0xFF1C1917),
                     ]
                   : [
                       Colors.white.withValues(alpha: 0.96),
-                      const Color(0xFFF3F5FF),
+                      const Color(0xFFF7F3EC),
                     ],
             ).createShader(cr),
         );
@@ -967,7 +967,7 @@ class _GeebyScenePainter extends CustomPainter {
             rect,
             Paint()
               ..color = isDark
-                  ? const Color(0xFF1F253E).withValues(alpha: 0.95)
+                  ? const Color(0xFF27231F).withValues(alpha: 0.95)
                   : Colors.white.withValues(alpha: 0.96),
           );
           canvas.drawRRect(
@@ -1022,7 +1022,7 @@ class _GeebyScenePainter extends CustomPainter {
           Paint()
             ..shader = RadialGradient(
               colors: [
-                const Color(0xFF9B5DE5).withValues(alpha: isDark ? 0.26 : 0.16),
+                const Color(0xFFE06D44).withValues(alpha: isDark ? 0.26 : 0.16),
                 primary.withValues(alpha: isDark ? 0.12 : 0.07),
                 Colors.transparent,
               ],
@@ -1076,7 +1076,7 @@ class _GeebyScenePainter extends CustomPainter {
             pill,
             Paint()
               ..color = isDark
-                  ? const Color(0xFF232946)
+                  ? const Color(0xFF27231F)
                   : Colors.white.withValues(alpha: 0.96),
           );
           canvas.drawRRect(
@@ -1110,7 +1110,7 @@ class _GeebyScenePainter extends CustomPainter {
         canvas.drawRRect(
           hubRect.shift(const Offset(0, 5)),
           Paint()
-            ..color = const Color(0xFF9B5DE5).withValues(alpha: 0.28)
+            ..color = const Color(0xFFE06D44).withValues(alpha: 0.28)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
         );
         canvas.drawRRect(
@@ -1119,7 +1119,7 @@ class _GeebyScenePainter extends CustomPainter {
             ..shader = const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF18A979), Color(0xFF111420)],
+              colors: [Color(0xFFE06D44), Color(0xFFA6411E)],
             ).createShader(hubRect.outerRect),
         );
         canvas.drawRRect(

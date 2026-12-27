@@ -24,6 +24,7 @@ class Transactions extends Table {
   RealColumn get confidence => real().withDefault(const Constant(1.0))();
   DateTimeColumn get timestamp => dateTime()();
   TextColumn get note => text().nullable()();
+  TextColumn get deduplicationHash => text().nullable()();
 }
 
 class UserAccounts extends Table {
@@ -104,7 +105,7 @@ class GeebyDatabase extends _$GeebyDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -114,6 +115,9 @@ class GeebyDatabase extends _$GeebyDatabase {
             await m.createTable(recurringItems);
             await m.createTable(debtItems);
             await m.createTable(savingsGoals);
+          }
+          if (from < 3) {
+            await m.addColumn(transactions, transactions.deduplicationHash);
           }
         },
       );
@@ -144,6 +148,13 @@ class GeebyDatabase extends _$GeebyDatabase {
               t.timestamp.isBiggerOrEqualValue(start) &
               t.timestamp.isSmallerOrEqualValue(end)))
         .get();
+  }
+
+  Future<Transaction?> findByDeduplicationHash(String hash) {
+    return (select(transactions)
+          ..where((t) => t.deduplicationHash.equals(hash))
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   Future<int> insertTransaction(TransactionsCompanion entry) =>

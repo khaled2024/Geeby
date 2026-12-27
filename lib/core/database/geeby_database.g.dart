@@ -164,6 +164,18 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _deduplicationHashMeta = const VerificationMeta(
+    'deduplicationHash',
+  );
+  @override
+  late final GeneratedColumn<String> deduplicationHash =
+      GeneratedColumn<String>(
+        'deduplication_hash',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -180,6 +192,7 @@ class $TransactionsTable extends Transactions
     confidence,
     timestamp,
     note,
+    deduplicationHash,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -291,6 +304,15 @@ class $TransactionsTable extends Transactions
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('deduplication_hash')) {
+      context.handle(
+        _deduplicationHashMeta,
+        deduplicationHash.isAcceptableOrUnknown(
+          data['deduplication_hash']!,
+          _deduplicationHashMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -356,6 +378,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      deduplicationHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deduplication_hash'],
+      ),
     );
   }
 
@@ -380,6 +406,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final double confidence;
   final DateTime timestamp;
   final String? note;
+  final String? deduplicationHash;
   const Transaction({
     required this.id,
     required this.amount,
@@ -395,6 +422,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     required this.confidence,
     required this.timestamp,
     this.note,
+    this.deduplicationHash,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -421,6 +449,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || deduplicationHash != null) {
+      map['deduplication_hash'] = Variable<String>(deduplicationHash);
+    }
     return map;
   }
 
@@ -446,6 +477,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       confidence: Value(confidence),
       timestamp: Value(timestamp),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      deduplicationHash: deduplicationHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deduplicationHash),
     );
   }
 
@@ -473,6 +507,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       confidence: serializer.fromJson<double>(json['confidence']),
       timestamp: serializer.fromJson<DateTime>(json['timestamp']),
       note: serializer.fromJson<String?>(json['note']),
+      deduplicationHash: serializer.fromJson<String?>(
+        json['deduplicationHash'],
+      ),
     );
   }
   @override
@@ -493,6 +530,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'confidence': serializer.toJson<double>(confidence),
       'timestamp': serializer.toJson<DateTime>(timestamp),
       'note': serializer.toJson<String?>(note),
+      'deduplicationHash': serializer.toJson<String?>(deduplicationHash),
     };
   }
 
@@ -511,6 +549,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     double? confidence,
     DateTime? timestamp,
     Value<String?> note = const Value.absent(),
+    Value<String?> deduplicationHash = const Value.absent(),
   }) => Transaction(
     id: id ?? this.id,
     amount: amount ?? this.amount,
@@ -530,6 +569,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     confidence: confidence ?? this.confidence,
     timestamp: timestamp ?? this.timestamp,
     note: note.present ? note.value : this.note,
+    deduplicationHash: deduplicationHash.present
+        ? deduplicationHash.value
+        : this.deduplicationHash,
   );
   Transaction copyWithCompanion(TransactionsCompanion data) {
     return Transaction(
@@ -559,6 +601,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           : this.confidence,
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       note: data.note.present ? data.note.value : this.note,
+      deduplicationHash: data.deduplicationHash.present
+          ? data.deduplicationHash.value
+          : this.deduplicationHash,
     );
   }
 
@@ -578,7 +623,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('rawText: $rawText, ')
           ..write('confidence: $confidence, ')
           ..write('timestamp: $timestamp, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('deduplicationHash: $deduplicationHash')
           ..write(')'))
         .toString();
   }
@@ -599,6 +645,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     confidence,
     timestamp,
     note,
+    deduplicationHash,
   );
   @override
   bool operator ==(Object other) =>
@@ -617,7 +664,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.rawText == this.rawText &&
           other.confidence == this.confidence &&
           other.timestamp == this.timestamp &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.deduplicationHash == this.deduplicationHash);
 }
 
 class TransactionsCompanion extends UpdateCompanion<Transaction> {
@@ -635,6 +683,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<double> confidence;
   final Value<DateTime> timestamp;
   final Value<String?> note;
+  final Value<String?> deduplicationHash;
   const TransactionsCompanion({
     this.id = const Value.absent(),
     this.amount = const Value.absent(),
@@ -650,6 +699,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.confidence = const Value.absent(),
     this.timestamp = const Value.absent(),
     this.note = const Value.absent(),
+    this.deduplicationHash = const Value.absent(),
   });
   TransactionsCompanion.insert({
     this.id = const Value.absent(),
@@ -666,6 +716,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.confidence = const Value.absent(),
     required DateTime timestamp,
     this.note = const Value.absent(),
+    this.deduplicationHash = const Value.absent(),
   }) : amount = Value(amount),
        direction = Value(direction),
        sourceName = Value(sourceName),
@@ -685,6 +736,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<double>? confidence,
     Expression<DateTime>? timestamp,
     Expression<String>? note,
+    Expression<String>? deduplicationHash,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -703,6 +755,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (confidence != null) 'confidence': confidence,
       if (timestamp != null) 'timestamp': timestamp,
       if (note != null) 'note': note,
+      if (deduplicationHash != null) 'deduplication_hash': deduplicationHash,
     });
   }
 
@@ -721,6 +774,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<double>? confidence,
     Value<DateTime>? timestamp,
     Value<String?>? note,
+    Value<String?>? deduplicationHash,
   }) {
     return TransactionsCompanion(
       id: id ?? this.id,
@@ -737,6 +791,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       confidence: confidence ?? this.confidence,
       timestamp: timestamp ?? this.timestamp,
       note: note ?? this.note,
+      deduplicationHash: deduplicationHash ?? this.deduplicationHash,
     );
   }
 
@@ -789,6 +844,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (deduplicationHash.present) {
+      map['deduplication_hash'] = Variable<String>(deduplicationHash.value);
+    }
     return map;
   }
 
@@ -808,7 +866,8 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('rawText: $rawText, ')
           ..write('confidence: $confidence, ')
           ..write('timestamp: $timestamp, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('deduplicationHash: $deduplicationHash')
           ..write(')'))
         .toString();
   }
@@ -3227,6 +3286,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<double> confidence,
       required DateTime timestamp,
       Value<String?> note,
+      Value<String?> deduplicationHash,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
     TransactionsCompanion Function({
@@ -3244,6 +3304,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<double> confidence,
       Value<DateTime> timestamp,
       Value<String?> note,
+      Value<String?> deduplicationHash,
     });
 
 class $$TransactionsTableFilterComposer
@@ -3322,6 +3383,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deduplicationHash => $composableBuilder(
+    column: $table.deduplicationHash,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3404,6 +3470,11 @@ class $$TransactionsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get deduplicationHash => $composableBuilder(
+    column: $table.deduplicationHash,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -3468,6 +3539,11 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get deduplicationHash => $composableBuilder(
+    column: $table.deduplicationHash,
+    builder: (column) => column,
+  );
 }
 
 class $$TransactionsTableTableManager
@@ -3515,6 +3591,7 @@ class $$TransactionsTableTableManager
                 Value<double> confidence = const Value.absent(),
                 Value<DateTime> timestamp = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> deduplicationHash = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
                 amount: amount,
@@ -3530,6 +3607,7 @@ class $$TransactionsTableTableManager
                 confidence: confidence,
                 timestamp: timestamp,
                 note: note,
+                deduplicationHash: deduplicationHash,
               ),
           createCompanionCallback:
               ({
@@ -3547,6 +3625,7 @@ class $$TransactionsTableTableManager
                 Value<double> confidence = const Value.absent(),
                 required DateTime timestamp,
                 Value<String?> note = const Value.absent(),
+                Value<String?> deduplicationHash = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
                 amount: amount,
@@ -3562,6 +3641,7 @@ class $$TransactionsTableTableManager
                 confidence: confidence,
                 timestamp: timestamp,
                 note: note,
+                deduplicationHash: deduplicationHash,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -21,7 +21,6 @@ class SavingsGoalsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
     final s = GeebyStrings.of(context);
     final en = s.isEnglish;
 
@@ -46,13 +45,11 @@ class SavingsGoalsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 en ? 'Savings & Gam3eya' : 'الجمعيات والأهداف',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                style: GeebyTypography.serif(
+                                  size: 20,
+                                  weight: FontWeight.w700,
+                                  color: GeebyColors.ink(isDark),
+                                ),
                               ),
                               Text(
                                 en ? 'الجمعيات والأهداف' : 'Savings & Gam3eya',
@@ -80,16 +77,14 @@ class SavingsGoalsScreen extends StatelessWidget {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark
-                                  ? GeebyColors.mintGlow
-                                  : GeebyColors.emeraldDeep,
+                              color: GeebyColors.ink(isDark),
                             ),
                             child: Icon(
                               CupertinoIcons.plus,
                               size: 19,
                               color: isDark
-                                  ? GeebyColors.emeraldDeep
-                                  : Colors.white,
+                                  ? GeebyColors.darkBg
+                                  : GeebyColors.lightCard,
                             ),
                           ),
                         ),
@@ -101,14 +96,14 @@ class SavingsGoalsScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        // Obsidian Ink Vault Savings Hero Card (Stitch style)
+                        // Cairo Paper Savings & Gam3eya Summary Card
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: GeebyColors.emeraldDeep,
+                            color: GeebyColors.card(isDark),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: GeebyColors.border(isDark),
                               width: 1.0,
                             ),
                           ),
@@ -117,11 +112,13 @@ class SavingsGoalsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 en
-                                    ? 'Total Saved Across Vault'
+                                    ? 'SAVINGS & GAM3EYA VAULT'
                                     : 'إجمالي المدخرات والجمعيات',
                                 style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: Colors.white.withValues(alpha: 0.68),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: en ? 0.7 : 0,
+                                  color: GeebyColors.terra(isDark),
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -132,8 +129,8 @@ class SavingsGoalsScreen extends StatelessWidget {
                                     .textTheme
                                     .displaySmall!
                                     .copyWith(
-                                      fontSize: 28,
-                                      color: Colors.white,
+                                      fontSize: 30,
+                                      color: GeebyColors.ink(isDark),
                                     ),
                               ),
                             ],
@@ -179,8 +176,9 @@ class SavingsGoalsScreen extends StatelessWidget {
                                     .clamp(0.0, 1.0)
                                 : 0.0;
                             final isGam3eya = goal.kind == 'gam3eya';
-                            final ringColor =
-                                isGam3eya ? GeebyColors.sandGold : accent;
+                            final ringColor = isGam3eya
+                                ? GeebyColors.terra(isDark)
+                                : GeebyColors.sage(isDark);
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 12),
@@ -283,7 +281,7 @@ class SavingsGoalsScreen extends StatelessWidget {
                                           ),
                                           minimumSize: const Size(0, 32),
                                           color: isDark
-                                              ? const Color(0xFF003824)
+                                              ? GeebyColors.sageTintDark
                                               : GeebyColors.emeraldTint,
                                           borderRadius:
                                               BorderRadius.circular(999),

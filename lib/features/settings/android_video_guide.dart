@@ -33,12 +33,12 @@ class _AndroidSetupVideoGuideSheetState
 
   static const _captions = [
     (
-      title: '1. افتح "الوصول إلى الإشعارات" وفعّل جيبي',
-      desc: 'ابحث عن "جيبي" في القائمة وفعّل السويتش بجانبه.',
+      title: '1. افتح "الوصول إلى الإشعارات" وفعّل جَيْبي',
+      desc: 'ابحث عن "جَيْبي" في القائمة وفعّل السويتش بجانبه.',
     ),
     (
       title: '2. اضغط "سماح" (Allow)',
-      desc: 'جيبي يقرأ إشعارات البنوك المصرية وInstaPay فقط بخصوصية تامة.',
+      desc: 'جَيْبي يقرأ إشعارات البنوك المصرية وInstaPay فقط بخصوصية تامة.',
     ),
     (
       title: '3. استثناء توفير البطارية (مهم جداً)',
@@ -105,7 +105,7 @@ class _AndroidSetupVideoGuideSheetState
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final caption = _captions[_scene];
 
     return LiquidGlassSheetContainer(
@@ -150,11 +150,11 @@ class _AndroidSetupVideoGuideSheetState
             height: 292,
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF0E111A),
+              color: const Color(0xFF1C1917),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.18),
-                width: 2.2,
+                color: GeebyColors.border(isDark),
+                width: 2.0,
               ),
               boxShadow: [
                 BoxShadow(
@@ -167,7 +167,7 @@ class _AndroidSetupVideoGuideSheetState
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: Container(
-                color: const Color(0xFF151824),
+                color: const Color(0xFF27231F),
                 child: Column(
                   children: [
                     // Android punch-hole camera dot
@@ -406,7 +406,7 @@ class _AndroidScene1NotifSwitch extends StatelessWidget {
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Text(
-                    'جيبي',
+                    'جَيْبي',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -445,7 +445,7 @@ class _AndroidScene2AllowDialog extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF222638),
+            color: const Color(0xFF27231F),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: Colors.white12),
           ),
@@ -459,7 +459,7 @@ class _AndroidScene2AllowDialog extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'السماح لـ جيبي بقراءة إشعارات البنوك؟',
+                'السماح لـ جَيْبي بقراءة إشعارات البنوك؟',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
@@ -522,7 +522,7 @@ class _AndroidScene3Battery extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Battery • جيبي',
+            'Battery • جَيْبي',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -641,7 +641,7 @@ class _AndroidScene4LiveCapture extends StatelessWidget {
                   ),
                   SizedBox(width: 6),
                   Text(
-                    'اتسجلت تلقائياً في جيبي ✓',
+                    'اتسجلت تلقائياً في جَيْبي ✓',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 11,

@@ -32,46 +32,24 @@ class CommitmentsScreen extends StatelessWidget {
             builder: (context, state) {
               return Column(
                 children: [
-                  // Top iOS Navigation Bar (Stitch centered title + Obsidian + button)
+                  // Top Navigation Bar (1:1 Cairo Paper Bills & ValU)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                     child: Row(
                       children: [
                         LiquidGlassCircleButton(
                           icon: s.backChevron,
                           onTap: () => Navigator.pop(context),
                         ),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                en
-                                    ? 'Bills & Installments'
-                                    : 'الأقساط والاشتراكات',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                              ),
-                              Text(
-                                en
-                                    ? 'الأقساط والاشتراكات'
-                                    : 'Bills & Installments',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      fontSize: 11,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.50),
-                                    ),
-                              ),
-                            ],
+                          child: Text(
+                            en ? 'Bills & ValU' : 'الأقساط والفواتير',
+                            style: GeebyTypography.serif(
+                              size: 24,
+                              weight: FontWeight.w700,
+                              color: GeebyColors.ink(isDark),
+                            ),
                           ),
                         ),
                         GestureDetector(
@@ -84,16 +62,14 @@ class CommitmentsScreen extends StatelessWidget {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark
-                                  ? GeebyColors.mintGlow
-                                  : GeebyColors.emeraldDeep,
+                              color: GeebyColors.ink(isDark),
                             ),
                             child: Icon(
                               CupertinoIcons.plus,
                               size: 19,
                               color: isDark
-                                  ? GeebyColors.emeraldDeep
-                                  : Colors.white,
+                                  ? GeebyColors.darkBg
+                                  : GeebyColors.lightCard,
                             ),
                           ),
                         ),
@@ -102,117 +78,76 @@ class CommitmentsScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 40),
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        // Obsidian Ink Hero Summary (Stitch style)
+                        // Compact Cairo Paper Hero Summary Card (1:1)
                         Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 18,
+                          ),
                           decoration: BoxDecoration(
-                            color: GeebyColors.emeraldDeep,
-                            borderRadius: BorderRadius.circular(24),
+                            color: GeebyColors.card(isDark),
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: GeebyColors.border(isDark),
                               width: 1.0,
                             ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
                             children: [
-                              Text(
-                                en
-                                    ? 'Remaining Unpaid Commitments'
-                                    : 'الالتزامات المتبقية هذا الشهر',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.68),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      en
+                                          ? 'Remaining This Month'
+                                          : 'المتبقي هذا الشهر',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: GeebyColors.muted(isDark),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    AnimatedAmountText(
+                                      amount: state.unpaidCommitmentsTotal,
+                                      blurred: state.privacyBlurEnabled,
+                                      style: GeebyTypography.serif(
+                                        size: 30,
+                                        weight: FontWeight.w700,
+                                        color: GeebyColors.ink(isDark),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              AnimatedAmountText(
-                                amount: state.unpaidCommitmentsTotal,
-                                blurred: state.privacyBlurEnabled,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .displaySmall!
-                                    .copyWith(
-                                      fontSize: 28,
-                                      color: Colors.white,
-                                    ),
-                              ),
-                              const SizedBox(height: 14),
-                              Divider(
-                                height: 1,
-                                color: Colors.white.withValues(alpha: 0.10),
-                              ),
-                              const SizedBox(height: 14),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          en
-                                              ? 'Total Monthly'
-                                              : 'إجمالي الالتزامات',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.60),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          formatMoney(
-                                            state.totalMonthlyCommitments,
-                                            isEnglish: en,
-                                          ),
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: GeebyColors.terraTint(isDark),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  en
+                                      ? '${state.recurringItems.where((r) => !r.paidThisCycle).length} due'
+                                      : '${state.recurringItems.where((r) => !r.paidThisCycle).length} مستحق',
+                                  style: GeebyTypography.mono(
+                                    size: 11.5,
+                                    weight: FontWeight.w600,
+                                    color: GeebyColors.terra(isDark),
                                   ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          s.freeToSpend,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.60),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          formatMoney(
-                                            state.freeToSpendRemaining,
-                                            isEnglish: en,
-                                          ),
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700,
-                                            color: GeebyColors.incomeDark,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ],
                           ),
                         ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.04),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 20),
 
                         if (state.recurringItems.isEmpty)
                           LiquidGlassCard(
@@ -237,8 +172,8 @@ class CommitmentsScreen extends StatelessWidget {
                                 const SizedBox(height: 6),
                                 Text(
                                   en
-                                      ? 'Like ValU, credit card, internet, Netflix, or rent — so we calculate your true free-to-spend money.'
-                                      : 'زي ValU، كريدت كارد، فاتورة النت، Netflix أو الإيجار — عشان نحسبلك الفلوس الحرة في جيبك.',
+                                      ? 'Like ValU, credit card, internet, Netflix, or rent so we calculate your true free-to-spend money.'
+                                      : 'زي ValU، كريدت كارد، فاتورة النت، Netflix أو الإيجار عشان نحسبلك الفلوس الحرة في جيبك.',
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
@@ -246,131 +181,38 @@ class CommitmentsScreen extends StatelessWidget {
                             ),
                           ).animate().fadeIn(delay: 120.ms)
                         else
-                          ...List.generate(state.recurringItems.length, (i) {
-                            final item = state.recurringItems[i];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: LiquidGlassCard(
-                                borderRadius: 22,
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        HapticFeedback.lightImpact();
-                                        if (!item.paidThisCycle) {
-                                          GeebyCelebrationOverlay.show(context);
-                                        }
-                                        context
-                                            .read<GeebyCubit>()
-                                            .toggleRecurringPaid(
-                                              item,
-                                              logTransaction: true,
-                                            );
-                                      },
-                                      child: AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 220),
-                                        width: 30,
-                                        height: 30,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: item.paidThisCycle
-                                              ? GeebyColors.incomeDark
-                                              : Colors.transparent,
-                                          border: Border.all(
-                                            color: item.paidThisCycle
-                                                ? GeebyColors.incomeDark
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface
-                                                    .withValues(alpha: 0.3),
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        child: item.paidThisCycle
-                                            ? const Icon(
-                                                CupertinoIcons.checkmark_alt,
-                                                size: 16,
-                                                color: Colors.white,
-                                              )
-                                            : null,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: GestureDetector(
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          _openAddSheet(context, existing: item);
-                                        },
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              item.title,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .titleMedium
-                                                  ?.copyWith(
-                                                    decoration: item.paidThisCycle
-                                                        ? TextDecoration
-                                                            .lineThrough
-                                                        : null,
-                                                  ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              en
-                                                  ? '${item.provider} • Due day ${item.dueDay}'
-                                                  : '${item.provider} • يستحق يوم ${item.dueDay}',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          formatMoney(item.amount, isEnglish: en),
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 15,
-                                            color: item.paidThisCycle
-                                                ? GeebyColors.incomeDark
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        GeebyEditDeleteActions(
-                                          itemTitle: item.title,
-                                          onEdit: () => _openAddSheet(
-                                            context,
-                                            existing: item,
-                                          ),
-                                          onDelete: () => context
-                                              .read<GeebyCubit>()
-                                              .deleteRecurringItem(item.id),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                          GeebyGroupedSection(
+                            header: en
+                                ? 'Upcoming Commitments'
+                                : 'الالتزامات القادمة',
+                            children: [
+                              for (final item in state.recurringItems)
+                                _CommitmentPaperRow(
+                                  item: item,
+                                  isDark: isDark,
+                                  en: en,
+                                  onTogglePaid: () {
+                                    HapticFeedback.lightImpact();
+                                    if (!item.paidThisCycle) {
+                                      GeebyCelebrationOverlay.show(context);
+                                    }
+                                    context
+                                        .read<GeebyCubit>()
+                                        .toggleRecurringPaid(
+                                          item,
+                                          logTransaction: true,
+                                        );
+                                  },
+                                  onTapRow: () {
+                                    HapticFeedback.selectionClick();
+                                    _openAddSheet(context, existing: item);
+                                  },
+                                  onDelete: () => context
+                                      .read<GeebyCubit>()
+                                      .deleteRecurringItem(item.id),
                                 ),
-                              )
-                                  .animate()
-                                  .fadeIn(delay: (50 * i).ms)
-                                  .slideY(begin: 0.05),
-                            );
-                          }),
+                            ],
+                          ).animate().fadeIn(delay: 80.ms).slideY(begin: 0.04),
                       ],
                     ),
                   ),
@@ -513,6 +355,147 @@ class CommitmentsScreen extends StatelessWidget {
                   }
                   Navigator.pop(sheetCtx);
                 },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _CommitmentPaperRow extends StatelessWidget {
+  const _CommitmentPaperRow({
+    required this.item,
+    required this.isDark,
+    required this.en,
+    required this.onTogglePaid,
+    required this.onTapRow,
+    required this.onDelete,
+  });
+
+  final RecurringItem item;
+  final bool isDark;
+  final bool en;
+  final VoidCallback onTogglePaid;
+  final VoidCallback onTapRow;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final isInstallment = item.kind == 'installment';
+    final isSub = item.kind == 'subscription';
+    final iconBg = item.paidThisCycle
+        ? GeebyColors.sageTint(isDark)
+        : isInstallment
+            ? GeebyColors.terraTint(isDark)
+            : GeebyColors.elevated(isDark);
+    final iconColor = item.paidThisCycle
+        ? GeebyColors.sage(isDark)
+        : isInstallment
+            ? GeebyColors.terra(isDark)
+            : GeebyColors.ink(isDark);
+    final icon = item.paidThisCycle
+        ? CupertinoIcons.checkmark_alt
+        : isInstallment
+            ? CupertinoIcons.creditcard_fill
+            : isSub
+                ? CupertinoIcons.wifi
+                : CupertinoIcons.bolt_fill;
+
+    return Dismissible(
+      key: ValueKey('rec_${item.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        color: GeebyColors.terra(isDark),
+        child: const Icon(CupertinoIcons.trash_fill, color: Colors.white),
+      ),
+      onDismissed: (_) => onDelete(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTapRow,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: onTogglePaid,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 18, color: iconColor),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: GeebyColors.ink(isDark),
+                        decoration: item.paidThisCycle
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      en
+                          ? 'Due Day ${item.dueDay} • ${item.provider}'
+                          : 'يستحق يوم ${item.dueDay} • ${item.provider}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: GeebyColors.muted(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              GestureDetector(
+                onTap: onTogglePaid,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: item.paidThisCycle
+                        ? GeebyColors.sageTint(isDark)
+                        : GeebyColors.elevated(isDark),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: item.paidThisCycle
+                          ? GeebyColors.sage(isDark).withValues(alpha: 0.35)
+                          : GeebyColors.border(isDark),
+                    ),
+                  ),
+                  child: Text(
+                    formatMoney(item.amount, isEnglish: en),
+                    style: GeebyTypography.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: item.paidThisCycle
+                          ? GeebyColors.sage(isDark)
+                          : GeebyColors.ink(isDark),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

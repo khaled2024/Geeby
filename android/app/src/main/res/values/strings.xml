@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_quick_add_short">إضافة مصروف</string>
+    <string name="shortcut_quick_add_long">إضافة مصروف سريع في جَيْبي</string>
+    <string name="shortcut_paste_sms_short">لصق رسالة</string>
+    <string name="shortcut_paste_sms_long">لصق رسالة بنك أو InstaPay</string>
+    <string name="widget_daily_label">جَيْبي • المتاح لليوم</string>
+</resources>

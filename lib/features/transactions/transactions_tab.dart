@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -46,7 +48,7 @@ class _TransactionsTabState extends State<TransactionsTab> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final s = GeebyStrings.of(context);
 
     return BlocBuilder<GeebyCubit, GeebyState>(
@@ -132,24 +134,19 @@ class _TransactionsTabState extends State<TransactionsTab> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? GeebyColors.darkCard : Colors.white,
+                        color: GeebyColors.card(isDark),
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                          color: isDark
-                              ? GeebyColors.darkBorder
-                              : GeebyColors.lightBorder,
+                          color: GeebyColors.border(isDark),
                           width: 1.0,
                         ),
                       ),
                       child: Text(
                         '${filtered.length}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.72),
+                        style: GeebyTypography.mono(
+                          size: 12,
+                          weight: FontWeight.w600,
+                          color: GeebyColors.terra(isDark),
                         ),
                       ),
                     ),
@@ -175,27 +172,29 @@ class _TransactionsTabState extends State<TransactionsTab> {
                         label: s.expenses,
                         amount: filteredExpense,
                         blurred: state.privacyBlurEnabled,
-                        dotColor: isDark
-                            ? GeebyColors.expenseDark
-                            : GeebyColors.expenseLight,
+                        dotColor: GeebyColors.terra(isDark),
                       ),
-                      _verticalDivider(context),
+                      Container(
+                        width: 1,
+                        height: 30,
+                        color: GeebyColors.border(isDark),
+                      ),
                       _SummaryCol(
                         label: s.income,
                         amount: filteredIncome,
                         blurred: state.privacyBlurEnabled,
-                        dotColor: isDark
-                            ? GeebyColors.incomeDark
-                            : GeebyColors.incomeLight,
+                        dotColor: GeebyColors.sage(isDark),
                       ),
-                      _verticalDivider(context),
+                      Container(
+                        width: 1,
+                        height: 30,
+                        color: GeebyColors.border(isDark),
+                      ),
                       _SummaryCol(
                         label: s.selfTransfers,
                         amount: filteredSelf,
                         blurred: state.privacyBlurEnabled,
-                        dotColor: isDark
-                            ? GeebyColors.selfTransferDark
-                            : GeebyColors.selfTransferLight,
+                        dotColor: GeebyColors.cobalt(isDark),
                       ),
                     ],
                   ),
@@ -216,12 +215,10 @@ class _TransactionsTabState extends State<TransactionsTab> {
                       height: 46,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        color: isDark ? GeebyColors.darkCard : Colors.white,
+                        color: GeebyColors.card(isDark),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isDark
-                              ? GeebyColors.darkBorder
-                              : GeebyColors.lightBorder,
+                          color: GeebyColors.border(isDark),
                           width: 1.0,
                         ),
                       ),
@@ -420,55 +417,28 @@ class _TransactionsTabState extends State<TransactionsTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // ── Minimalist iOS Editorial Day Section Header ──
+                          // ── Cairo Paper Editorial Day Section Header ──
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        _formatDayHeader(day, s),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface
-                                                  .withValues(alpha: 0.68),
-                                            ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        '(${items.length})',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface
-                                              .withValues(alpha: 0.36),
-                                        ),
-                                      ),
-                                    ],
+                                  child: Text(
+                                    '${_formatDayHeader(day, s)} (${items.length})',
+                                    style: GeebyTypography.serif(
+                                      size: 16,
+                                      weight: FontWeight.w700,
+                                      color: GeebyColors.ink(isDark),
+                                    ),
                                   ),
                                 ),
                                 if (dayIncome > 0) ...[
                                   Text(
                                     '+${formatMoney(dayIncome, isEnglish: s.isEnglish)}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: isDark
-                                          ? GeebyColors.incomeDark
-                                          : GeebyColors.incomeLight,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                    style: GeebyTypography.mono(
+                                      size: 12.5,
+                                      weight: FontWeight.w600,
+                                      color: GeebyColors.sage(isDark),
                                     ),
                                   ),
                                   if (dayExpense > 0) const SizedBox(width: 8),
@@ -476,15 +446,10 @@ class _TransactionsTabState extends State<TransactionsTab> {
                                 if (dayExpense > 0)
                                   Text(
                                     '-${formatMoney(dayExpense, isEnglish: s.isEnglish)}',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: isDark
-                                          ? GeebyColors.expenseDark
-                                          : GeebyColors.expenseLight,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                    style: GeebyTypography.mono(
+                                      size: 12.5,
+                                      weight: FontWeight.w600,
+                                      color: GeebyColors.terra(isDark),
                                     ),
                                   ),
                               ],
@@ -634,12 +599,6 @@ class _TransactionsTabState extends State<TransactionsTab> {
     );
   }
 
-  Widget _verticalDivider(BuildContext context) => Container(
-        width: 0.8,
-        height: 30,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.09),
-      );
-
   String _formatDayHeader(DateTime day, GeebyStrings s) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -675,49 +634,63 @@ class _SummaryCol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = GeebyStrings.of(context);
+    final rawNum = formatMoney(amount, isEnglish: true).replaceFirst('EGP ', '');
+    final unit = s.isEnglish ? 'EGP' : 'ج.م';
+
     return Expanded(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: dotColor,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: GeebyColors.muted(isDark),
               ),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.56),
+            ),
+            const SizedBox(height: 5),
+            ImageFiltered(
+              imageFilter: ImageFilter.blur(
+                sigmaX: blurred ? 7 : 0,
+                sigmaY: blurred ? 7 : 0,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: rawNum,
+                        style: GeebyTypography.mono(
+                          size: 14,
+                          weight: FontWeight.w600,
+                          color: dotColor,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' $unit',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: dotColor.withValues(alpha: 0.72),
+                        ),
+                      ),
+                    ],
                   ),
+                  maxLines: 1,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 5),
-          AnimatedAmountText(
-            amount: amount,
-            blurred: blurred,
-            style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: dotColor,
-                ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -741,8 +714,8 @@ class _FilterChipItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = isDark ? Colors.white : const Color(0xFF141824);
-    final activeFg = isDark ? const Color(0xFF111420) : Colors.white;
+    final activeBg = GeebyColors.ink(isDark);
+    final activeFg = isDark ? GeebyColors.darkBg : GeebyColors.lightCard;
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 7),
@@ -756,14 +729,10 @@ class _FilterChipItem extends StatelessWidget {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected
-                ? activeBg
-                : (isDark ? GeebyColors.darkCard : Colors.white),
+            color: selected ? activeBg : GeebyColors.card(isDark),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected
-                  ? Colors.transparent
-                  : (isDark ? GeebyColors.darkBorder : GeebyColors.lightBorder),
+              color: selected ? Colors.transparent : GeebyColors.border(isDark),
               width: 1.0,
             ),
           ),

@@ -42,7 +42,7 @@ class _ShortcutsVideoGuideSheetState extends State<ShortcutsVideoGuideSheet>
       desc: 'في خانة تحتوي على اكتب EGP (أو جنيه) واختار Run Immediately.',
     ),
     (
-      title: '4. اختار "تسجيل معاملة في جيبي"',
+      title: '4. اختار "تسجيل معاملة في جَيْبي"',
       desc: 'مرّر "المحتوى" (Shortcut Input) لنص الرسالة واضغط تم!',
     ),
   ];
@@ -102,7 +102,7 @@ class _ShortcutsVideoGuideSheetState extends State<ShortcutsVideoGuideSheet>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final caption = _captions[_scene];
 
     return LiquidGlassSheetContainer(
@@ -147,24 +147,24 @@ class _ShortcutsVideoGuideSheetState extends State<ShortcutsVideoGuideSheet>
             height: 292,
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF0E111A),
+              color: const Color(0xFF1C1917),
               borderRadius: BorderRadius.circular(34),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.18),
-                width: 2.2,
+                color: GeebyColors.border(isDark),
+                width: 2.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: accent.withValues(alpha: 0.24),
-                  blurRadius: 28,
-                  offset: const Offset(0, 12),
+                  color: GeebyColors.emeraldDeep.withValues(alpha: 0.24),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
                 ),
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(26),
               child: Container(
-                color: const Color(0xFF151824),
+                color: const Color(0xFF27231F),
                 child: Column(
                   children: [
                     // Dynamic Island notch
@@ -657,7 +657,7 @@ class _Scene4GeebyAction extends StatelessWidget {
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
-                        'تسجيل معاملة في جيبي',
+                        'تسجيل معاملة في جَيْبي',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 11,

@@ -43,7 +43,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     setState(() => _step = nextStep);
     await _pageController.animateToPage(
       nextStep,
-      duration: const Duration(milliseconds: 440),
+      duration: const Duration(milliseconds: 380),
       curve: Curves.easeOutCubic,
     );
   }
@@ -72,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final terra = GeebyColors.terra(isDark);
     final s = GeebyStrings.of(context);
     final en = s.isEnglish;
 
@@ -82,67 +82,63 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              // Top bar: Back button + animated segmented progress + Skip
+              // ── Cairo Paper Top Bar: Back/Dots on start, Skip on end ──
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
                 child: Row(
                   children: [
-                    if (_step > 0)
+                    if (_step > 0) ...[
                       LiquidGlassCircleButton(
                         icon: s.backChevron,
                         size: 36,
-                        iconSize: 16,
+                        iconSize: 15,
                         onTap: () => _goTo(_step - 1),
-                      )
-                    else
-                      const SizedBox(width: 36),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Row(
-                        children: List.generate(_totalSteps, (i) {
-                          final active = i <= _step;
-                          return Expanded(
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 320),
-                              curve: Curves.easeOutCubic,
-                              height: 4.5,
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(99),
-                                color: active
-                                    ? (isDark
-                                        ? GeebyColors.mintGlow
-                                        : GeebyColors.emeraldDeep)
-                                    : Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: 0.12),
-                              ),
-                            ),
-                          );
-                        }),
                       ),
+                      const SizedBox(width: 12),
+                    ],
+                    // Minimal Cairo Paper progress pill + dots
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(_totalSteps, (i) {
+                        final isCurrent = i == _step;
+                        final isDone = i < _step;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                          height: 5,
+                          width: isCurrent ? 26 : 6,
+                          margin: const EdgeInsetsDirectional.only(end: 6),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(99),
+                            color: isCurrent
+                                ? terra
+                                : isDone
+                                    ? terra.withValues(alpha: 0.45)
+                                    : GeebyColors.border(isDark),
+                          ),
+                        );
+                      }),
                     ),
-                    const SizedBox(width: 12),
+                    const Spacer(),
                     if (_step < _totalSteps - 1)
                       CupertinoButton(
-                        padding: EdgeInsets.zero,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         minimumSize: const Size(36, 32),
                         onPressed: _finish,
                         child: Text(
                           en ? 'Skip' : 'تخطي',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.55),
+                            color: GeebyColors.muted(isDark),
                           ),
                         ),
                       )
                     else
-                      const SizedBox(width: 36),
+                      const SizedBox(height: 32),
                   ],
                 ),
               ),
@@ -152,22 +148,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   controller: _pageController,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    _buildWelcomeStep(context, accent),
-                    _buildBudgetStep(context, accent),
-                    _buildAccountStep(context, accent),
-                    _buildSyncStep(context, accent),
+                    _buildWelcomeStep(context, isDark, en),
+                    _buildBudgetStep(context, isDark, en),
+                    _buildAccountStep(context, isDark, en),
+                    _buildSyncStep(context, isDark, en),
                   ],
                 ),
               ),
 
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 22),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: GeebyPrimaryButton(
                   label: _step < _totalSteps - 1
                       ? (en ? 'Continue' : 'متابعة')
-                      : (en ? 'Start Using Geeby' : 'ابدأ استخدام جيبي الآن'),
+                      : (en ? 'Start Using Geeby' : 'ابدأ استخدام جَيْبي'),
                   icon: _step == _totalSteps - 1
-                      ? CupertinoIcons.sparkles
+                      ? CupertinoIcons.checkmark_alt
                       : null,
                   onPressed: () {
                     if (_step < _totalSteps - 1) {
@@ -185,195 +181,251 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  // ── Step 1: Welcome & Core Value Pillars (Stitch 1:1) ──
-  Widget _buildWelcomeStep(BuildContext context, Color accent) {
-    final en = GeebyStrings.of(context).isEnglish;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  // ── Step 1: Cairo Paper Editorial Welcome (1:1 Stitch) ──
+  Widget _buildWelcomeStep(BuildContext context, bool isDark, bool en) {
+    final terra = GeebyColors.terra(isDark);
+    final cobalt = GeebyColors.cobalt(isDark);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isDark
-                        ? GeebyColors.darkBorder
-                        : GeebyColors.lightBorder,
-                    width: 1.0,
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: Image.asset(
-                    'assets/icon/geeby_icon.png',
-                    width: 46,
-                    height: 46,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: GeebyColors.border(isDark),
+                width: 1.0,
               ),
-              const SizedBox(width: 10),
-              Text(
-                en ? 'Geeby • جيبي' : 'جيبي • Geeby',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                    ),
+              boxShadow: [
+                BoxShadow(
+                  color: GeebyColors.emeraldDeep
+                      .withValues(alpha: isDark ? 0.25 : 0.06),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: Image.asset(
+                'assets/icon/geeby_icon.png',
+                width: 68,
+                height: 68,
+                fit: BoxFit.cover,
               ),
-            ],
-          ).animate().fadeIn(duration: 320.ms),
+            ),
+          ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.06),
           const SizedBox(height: 18),
           Text(
-            en
-                ? 'Your money, tracked\nquietly on your phone.'
-                : 'مصاريفك تحت السيطرة\nبهدوء ومن غير مجهود.',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  height: 1.25,
-                ),
-          ).animate().fadeIn(delay: 80.ms).slideY(begin: 0.06, end: 0),
+            en ? 'GEEBY • جَيْبي' : 'جَيْبي • GEEBY',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: en ? 1.1 : 0,
+              color: terra,
+            ),
+          ).animate().fadeIn(delay: 50.ms),
           const SizedBox(height: 8),
           Text(
             en
-                ? 'Built for Egyptian banking and InstaPay without cloud accounts or bank logins.'
-                : 'مصمم للبنوك المصرية وInstaPay بدون حسابات سحابية أو كلمات سر بنكية.',
+                ? 'A calm Egyptian ledger,\nkept solely on your phone.'
+                : 'دفتر مصاريفك المصري الهادئ،\nمحفوظ على موبايلك فقط.',
+            style: GeebyTypography.serif(
+              size: 29,
+              weight: FontWeight.w700,
+              color: GeebyColors.ink(isDark),
+              height: 1.24,
+            ),
+          ).animate().fadeIn(delay: 80.ms).slideY(begin: 0.05),
+          const SizedBox(height: 10),
+          Text(
+            en
+                ? 'No bank credentials. No cloud sync. Parses CIB, Banque Misr, NBE, QNB, and InstaPay alerts locally.'
+                : 'بدون كلمات سر بنكية وبدون سيرفرات. يقرأ إشعارات CIB وبنك مصر والأهلي وQNB وInstaPay محلياً.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.60),
+                  color: GeebyColors.muted(isDark),
+                  height: 1.5,
                 ),
-          ).animate().fadeIn(delay: 130.ms),
-          const SizedBox(height: 22),
-          _FeatureHighlightRow(
-            icon: CupertinoIcons.chat_bubble_text_fill,
-            color: accent,
-            title: en
-                ? 'Auto-capture InstaPay & Banks'
-                : 'التقاط ذكي لـ InstaPay والبنوك المصرية',
-            subtitle: en
-                ? 'Reads CIB, Banque Misr, NBE, QNB, and InstaPay alerts in Arabic or English.'
-                : 'يقرأ المبلغ والتاجر والفئة تلقائياً بدون إدخال ممل.',
-          ).animate().fadeIn(delay: 180.ms).slideY(begin: 0.06, end: 0),
-          const SizedBox(height: 12),
-          _FeatureHighlightRow(
-            icon: CupertinoIcons.arrow_right_arrow_left,
-            color: GeebyColors.selfTransferDark,
-            title: en
-                ? 'Auto-exclude Self-Transfers'
-                : 'فصل التحويلات الداخلية تلقائياً',
-            subtitle: en
-                ? 'Moving money between your own cards never inflates monthly spending.'
-                : 'التحويل بين حساباتك أو شحن محفظتك لا يُحسب صرفاً.',
-          ).animate().fadeIn(delay: 240.ms).slideY(begin: 0.06, end: 0),
-          const SizedBox(height: 12),
-          _FeatureHighlightRow(
-            icon: CupertinoIcons.lock_shield_fill,
-            color: isDark ? Colors.white : GeebyColors.emeraldDeep,
-            title: en ? '100% Local Privacy' : 'خصوصية 100% على جهازك فقط',
-            subtitle: en
-                ? 'Everything stays in your encrypted device vault. Zero servers, zero ads.'
-                : 'بدون ربط بنكي وبدون سيرفرات خارجية — بياناتك ملكك.',
-          ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.06, end: 0),
+          ).animate().fadeIn(delay: 120.ms),
+          const SizedBox(height: 20),
+
+          // Local Parsers strip (1:1 Cairo Paper)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+            decoration: BoxDecoration(
+              color: GeebyColors.card(isDark),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: GeebyColors.border(isDark)),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  en ? 'Local Parsers' : 'محلّل محلي',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: GeebyColors.muted(isDark),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'CIB • BM • NBE • InstaPay',
+                  style: GeebyTypography.mono(
+                    size: 11.5,
+                    weight: FontWeight.w600,
+                    color: terra,
+                  ),
+                ),
+              ],
+            ),
+          ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.04),
+          const SizedBox(height: 16),
+
+          // Unified clean grouped pillars card
+          GeebyGroupedSection(
+            children: [
+              _EditorialPillarRow(
+                icon: CupertinoIcons.chat_bubble_text_fill,
+                iconBg: GeebyColors.terraTint(isDark),
+                iconColor: terra,
+                title: en
+                    ? 'Auto-capture InstaPay & Banks'
+                    : 'التقاط ذكي لـ InstaPay والبنوك',
+                subtitle: en
+                    ? 'Extracts amount, merchant, and category automatically.'
+                    : 'يقرأ المبلغ والتاجر والفئة تلقائياً بدون إدخال ممل.',
+              ),
+              _EditorialPillarRow(
+                icon: CupertinoIcons.arrow_right_arrow_left,
+                iconBg: GeebyColors.cobaltTint(isDark),
+                iconColor: cobalt,
+                title: en
+                    ? 'Excludes Self-Transfers'
+                    : 'فصل التحويلات الداخلية تلقائياً',
+                subtitle: en
+                    ? 'Moving money between your own cards never inflates spend.'
+                    : 'التحويل بين حساباتك لا يُحسب ضمن مصاريف الشهر.',
+              ),
+              _EditorialPillarRow(
+                icon: CupertinoIcons.lock_shield_fill,
+                iconBg: GeebyColors.amberTint(isDark),
+                iconColor: GeebyColors.amber(isDark),
+                title: en ? '100% On-Device Privacy' : 'خصوصية 100% على جهازك',
+                subtitle: en
+                    ? 'Zero servers, zero ads. Your ledger stays in your pocket.'
+                    : 'بدون ربط بنكي وبدون سيرفرات خارجية، بياناتك ملكك.',
+              ),
+            ],
+          ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.04),
         ],
       ),
     );
   }
 
   // ── Step 2: Live Budget Card Preview + Salary Day ──
-  Widget _buildBudgetStep(BuildContext context, Color accent) {
+  Widget _buildBudgetStep(BuildContext context, bool isDark, bool en) {
     final days = [1, 5, 10, 15, 25, 28];
+    final terra = GeebyColors.terra(isDark);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'اضبط دورتك الشهرية',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: 25,
-                  fontWeight: FontWeight.w800,
-                ),
+            en ? 'BUDGET & CYCLE' : 'الميزانية ودورة الشهر',
+            style: GeebyTypography.sectionLabel(isDark, isEnglish: en).copyWith(
+              color: terra,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
-            'اختار يوم نزول المرتب وسقف مصاريفك التقريبي — وتقدر تعدلهم في أي وقت.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 13.5,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.65),
+            en ? 'Set your monthly pace' : 'اضبط دورتك الشهرية',
+            style: GeebyTypography.serif(
+              size: 27,
+              weight: FontWeight.w700,
+              color: GeebyColors.ink(isDark),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            en
+                ? 'Choose your salary day and monthly budget cap. You can change them anytime.'
+                : 'اختار يوم نزول المرتب وسقف مصاريفك التقريبي، وتقدر تعدلهم في أي وقت.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: GeebyColors.muted(isDark),
                 ),
           ),
           const SizedBox(height: 18),
 
-          // Live Obsidian Preview Card (Stitch style)
+          // Live Cairo Paper Preview Card
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: GeebyColors.emeraldDeep,
+              borderRadius: BorderRadius.circular(22),
+              color: GeebyColors.card(isDark),
               border: Border.all(
-                color: const Color(0xFF2D303D),
-                width: 0.9,
+                color: GeebyColors.border(isDark),
+                width: 1.0,
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'ميزانية الشهر المقترحة',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.78),
-                    fontSize: 12.5,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                AnimatedAmountText(
-                  amount: _selectedBudget,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      en ? 'MONTHLY CAP' : 'ميزانية الشهر المقترحة',
+                      style: GeebyTypography.sectionLabel(
+                        isDark,
+                        isEnglish: en,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: GeebyColors.terraTint(isDark),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        en
+                            ? 'Day $_selectedCycleDay'
+                            : 'يوم $_selectedCycleDay',
+                        style: GeebyTypography.mono(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: terra,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    'بداية كل دورة: يوم $_selectedCycleDay في الشهر',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                AnimatedAmountText(
+                  amount: _selectedBudget,
+                  style: GeebyTypography.serif(
+                    size: 34,
+                    weight: FontWeight.w700,
+                    color: GeebyColors.ink(isDark),
                   ),
                 ),
               ],
             ),
-          ).animate().fadeIn(duration: 360.ms).slideY(begin: 0.05),
+          ).animate().fadeIn(duration: 340.ms).slideY(begin: 0.04),
           const SizedBox(height: 20),
 
           Text(
-            'يوم بداية الشهر (المرتب)',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            en ? 'SALARY DAY' : 'يوم بداية الشهر (المرتب)',
+            style: GeebyTypography.sectionLabel(isDark, isEnglish: en),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -381,7 +433,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             runSpacing: 8,
             children: days.map((d) {
               return GeebyPillChip(
-                label: 'يوم $d',
+                label: en ? 'Day $d' : 'يوم $d',
                 selected: _selectedCycleDay == d,
                 onTap: () => setState(() => _selectedCycleDay = d),
               );
@@ -392,8 +444,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           GeebyGroupedSection(
             children: [
               GeebyCupertinoSliderRow(
-                label: 'الميزانية الشهرية',
-                valueLabel: '${_selectedBudget.toStringAsFixed(0)} ج.م',
+                label: en ? 'Monthly Budget' : 'الميزانية الشهرية',
+                valueLabel: formatMoney(_selectedBudget, isEnglish: en),
                 value: _selectedBudget,
                 min: 3000,
                 max: 60000,
@@ -408,67 +460,88 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // ── Step 3: Optional InstaPay / Own Account for Smart Self-Transfer Detection ──
-  Widget _buildAccountStep(BuildContext context, Color accent) {
+  Widget _buildAccountStep(BuildContext context, bool isDark, bool en) {
+    final cobalt = GeebyColors.cobalt(isDark);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 16),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: GeebyColors.selfTransferDark.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(18),
+              color: GeebyColors.cobaltTint(isDark),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: cobalt.withValues(alpha: 0.25),
+              ),
             ),
-            child: const Icon(
+            child: Icon(
               CupertinoIcons.arrow_right_arrow_left,
-              size: 26,
-              color: GeebyColors.selfTransferDark,
+              size: 24,
+              color: cobalt,
             ),
           ),
           const SizedBox(height: 18),
           Text(
-            'عرّفنا بعنوان InstaPay بتاعك',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                ),
+            en ? 'SELF-TRANSFER PROTECTION' : 'فصل التحويلات الداخلية',
+            style: GeebyTypography.sectionLabel(isDark, isEnglish: en).copyWith(
+              color: cobalt,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            en
+                ? 'Add your InstaPay address'
+                : 'عرّفنا بعنوان InstaPay بتاعك',
+            style: GeebyTypography.serif(
+              size: 26,
+              weight: FontWeight.w700,
+              color: GeebyColors.ink(isDark),
+            ),
           ),
           const SizedBox(height: 8),
           Text(
-            'خطوة اختيارية ذكية: لما تحوّل لنفسك بين حساباتك، جيبي هيعرف فوراً إنه "تحويل داخلي" ومش هيحسبه ضمن مصاريفك.',
+            en
+                ? 'Optional: when you transfer between your own accounts, Geeby marks it as a self-transfer so it never inflates spending.'
+                : 'خطوة اختيارية ذكية: لما تحوّل لنفسك بين حساباتك، جَيْبي هيعرف فوراً إنه "تحويل داخلي" ومش هيحسبه ضمن مصاريفك.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.68),
+                  color: GeebyColors.muted(isDark),
+                  height: 1.5,
                 ),
           ),
           const SizedBox(height: 22),
           LiquidGlassCard(
-            borderRadius: 22,
+            borderRadius: 20,
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
                   controller: _ipaCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'عنوان InstaPay أو آخر 4 أرقام من كارتك',
-                    hintText: 'مثلاً: khaled@instapay',
-                    prefixIcon: Icon(CupertinoIcons.creditcard_fill, size: 18),
+                  decoration: InputDecoration(
+                    labelText: en
+                        ? 'InstaPay IPA or last 4 card digits'
+                        : 'عنوان InstaPay أو آخر 4 أرقام من كارتك',
+                    hintText: en
+                        ? 'e.g. khaled@instapay'
+                        : 'مثلاً: khaled@instapay',
+                    prefixIcon: const Icon(
+                      CupertinoIcons.creditcard_fill,
+                      size: 18,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'تقدر تسيبها فاضية دلوقتي وتضيف أكتر من حساب لاحقاً من الإعدادات.',
+                  en
+                      ? 'You can leave this empty for now and add multiple accounts anytime in Settings.'
+                      : 'تقدر تسيبها فاضية دلوقتي وتضيف أكتر من حساب لاحقاً من الإعدادات.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.55),
+                        color: GeebyColors.muted(isDark),
                       ),
                 ),
               ],
@@ -480,50 +553,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // ── Step 4: Platform Smart Sync Setup ──
-  Widget _buildSyncStep(BuildContext context, Color accent) {
+  Widget _buildSyncStep(BuildContext context, bool isDark, bool en) {
     final isAndroid = Platform.isAndroid;
+    final terra = GeebyColors.terra(isDark);
+    final sage = GeebyColors.sage(isDark);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(18),
+              color: GeebyColors.terraTint(isDark),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: terra.withValues(alpha: 0.25),
+              ),
             ),
             child: Icon(
               isAndroid
                   ? CupertinoIcons.bell_fill
                   : CupertinoIcons.bolt_circle_fill,
-              size: 28,
-              color: accent,
+              size: 25,
+              color: terra,
             ),
           ),
           const SizedBox(height: 18),
           Text(
+            en ? 'AUTOMATIC CAPTURE' : 'الالتقاط التلقائي',
+            style: GeebyTypography.sectionLabel(isDark, isEnglish: en).copyWith(
+              color: terra,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
             isAndroid
-                ? 'فعّل الالتقاط التلقائي (Android)'
-                : 'جاهز على iPhone بأسرع طريقتين',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                ),
+                ? (en
+                    ? 'Enable Auto-Capture on Android'
+                    : 'فعّل الالتقاط التلقائي (Android)')
+                : (en
+                    ? 'Ready on iPhone in two ways'
+                    : 'جاهز على iPhone بأسرع طريقتين'),
+            style: GeebyTypography.serif(
+              size: 25,
+              weight: FontWeight.w700,
+              color: GeebyColors.ink(isDark),
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             isAndroid
-                ? 'جيبي بيراقب إشعارات InstaPay والبنوك المصرية فقط — ومش بيقرأ أي محادثات أو تطبيقات شخصية.'
-                : 'سجّل معاملاتك في ثانية عبر شريط الحافظة الذكي أو أتمتة Apple Shortcuts في الخلفية.',
+                ? (en
+                    ? 'Geeby listens only to Egyptian bank and InstaPay notifications and never reads personal chats.'
+                    : 'جَيْبي بيراقب إشعارات InstaPay والبنوك المصرية فقط ومش بيقرأ أي محادثات أو تطبيقات شخصية.')
+                : (en
+                    ? 'Log entries in one tap via the Smart Clipboard bar or automate them silently with Apple Shortcuts.'
+                    : 'سجّل معاملاتك في ثانية عبر شريط الحافظة الذكي أو أتمتة Apple Shortcuts في الخلفية.'),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.7),
+                  color: GeebyColors.muted(isDark),
+                  height: 1.5,
                 ),
           ),
           const SizedBox(height: 20),
@@ -531,9 +623,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             GeebyGroupedSection(
               children: [
                 CupertinoListTile(
-                  leading: Icon(CupertinoIcons.bell_circle_fill, color: accent),
+                  leading: Icon(CupertinoIcons.bell_circle_fill, color: terra),
                   title: Text(
-                    GeebyStrings.of(context).isEnglish
+                    en
                         ? 'Enable Bank Notification Access'
                         : 'تفعيل إذن قراءة إشعارات البنوك',
                   ),
@@ -545,12 +637,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       context.read<GeebyCubit>().openNotificationSettings(),
                 ),
                 CupertinoListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     CupertinoIcons.bolt_fill,
-                    color: GeebyColors.sandGold,
+                    color: GeebyColors.amber(isDark),
                   ),
                   title: Text(
-                    GeebyStrings.of(context).isEnglish
+                    en
                         ? 'Disable Battery Optimization'
                         : 'استثناء من توفير البطارية',
                   ),
@@ -564,7 +656,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            GestureDetector(
+            _VideoGuideCta(
+              label: en
+                  ? 'Watch 15s Android Setup Guide'
+                  : 'شاهد فيديو شرح التفعيل على Android (15 ثانية)',
               onTap: () {
                 HapticFeedback.lightImpact();
                 showGeebyGlassSheet<void>(
@@ -575,57 +670,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 );
               },
-              child: Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.28),
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.play_circle_fill,
-                      size: 20,
-                      color: accent,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'شاهد فيديو شرح التفعيل على Android (15 ثانية)',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: accent,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ] else ...[
-            _FeatureHighlightRow(
-              icon: CupertinoIcons.doc_on_clipboard_fill,
-              color: accent,
-              title: 'شريط الحافظة الذكي (Auto Clipboard)',
-              subtitle:
-                  'انسخ أي رسالة بنك أو InstaPay وافتح جيبي لتظهرلك كبسولة الإضافة بضغطة واحدة.',
-            ),
-            const SizedBox(height: 10),
-            const _FeatureHighlightRow(
-              icon: CupertinoIcons.bolt_fill,
-              color: GeebyColors.sandGold,
-              title: 'Apple Shortcuts Automation',
-              subtitle:
-                  'إجراء "تسجيل معاملة في جيبي" جاهز داخل تطبيق Shortcuts للتسجيل التلقائي في الخلفية.',
+            GeebyGroupedSection(
+              children: [
+                _EditorialPillarRow(
+                  icon: CupertinoIcons.doc_on_clipboard_fill,
+                  iconBg: GeebyColors.terraTint(isDark),
+                  iconColor: terra,
+                  title: en
+                      ? 'Auto Clipboard Banner'
+                      : 'شريط الحافظة الذكي (Auto Clipboard)',
+                  subtitle: en
+                      ? 'Copy any bank or InstaPay SMS and open Geeby to log it in one tap.'
+                      : 'انسخ أي رسالة بنك أو InstaPay وافتح جَيْبي لتسجيلها بضغطة واحدة.',
+                ),
+                _EditorialPillarRow(
+                  icon: CupertinoIcons.bolt_fill,
+                  iconBg: GeebyColors.sageTint(isDark),
+                  iconColor: sage,
+                  title: 'Apple Shortcuts Automation',
+                  subtitle: en
+                      ? 'Use the built-in "Log transaction in Geeby" action for automatic background logging.'
+                      : 'إجراء "تسجيل معاملة في جَيْبي" جاهز داخل Shortcuts للتسجيل التلقائي في الخلفية.',
+                ),
+              ],
             ),
             const SizedBox(height: 14),
-            GestureDetector(
+            _VideoGuideCta(
+              label: en
+                  ? 'Watch 15s iOS Shortcuts Guide'
+                  : 'شاهد فيديو الشرح التفاعلي (15 ثانية)',
               onTap: () {
                 HapticFeedback.lightImpact();
                 showGeebyGlassSheet<void>(
@@ -633,38 +708,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   builder: (_) => const ShortcutsVideoGuideSheet(),
                 );
               },
-              child: Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.28),
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      CupertinoIcons.play_circle_fill,
-                      size: 20,
-                      color: accent,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'شاهد فيديو الشرح التفاعلي (15 ثانية)',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: accent,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ],
         ],
@@ -673,62 +716,118 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _FeatureHighlightRow extends StatelessWidget {
-  const _FeatureHighlightRow({
+class _EditorialPillarRow extends StatelessWidget {
+  const _EditorialPillarRow({
     required this.icon,
-    required this.color,
+    required this.iconBg,
+    required this.iconColor,
     required this.title,
     required this.subtitle,
   });
 
   final IconData icon;
-  final Color color;
+  final Color iconBg;
+  final Color iconColor;
   final String title;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return LiquidGlassCard(
-      borderRadius: 20,
-      padding: const EdgeInsets.all(15),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(13),
+              color: iconBg,
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 20, color: color),
+            child: Icon(icon, size: 18, color: iconColor),
           ),
-          const SizedBox(width: 13),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
+                    color: GeebyColors.ink(isDark),
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 12,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.65),
-                      ),
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: GeebyColors.muted(isDark),
+                  ),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _VideoGuideCta extends StatelessWidget {
+  const _VideoGuideCta({
+    required this.label,
+    required this.onTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final terra = GeebyColors.terra(isDark);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: GeebyColors.terraTint(isDark),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: terra.withValues(alpha: 0.30),
+            width: 1.0,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              CupertinoIcons.play_circle_fill,
+              size: 20,
+              color: terra,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: terra,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

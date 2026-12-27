@@ -19,7 +19,7 @@ class TripsTagsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final s = GeebyStrings.of(context);
     final en = s.isEnglish;
 
@@ -46,13 +46,11 @@ class TripsTagsScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             en ? 'Trips & Events (#Tags)' : 'الرحلات والمناسبات (#Tags)',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                            style: GeebyTypography.serif(
+                              size: 20,
+                              weight: FontWeight.w700,
+                              color: GeebyColors.ink(isDark),
+                            ),
                           ),
                         ),
                       ],
@@ -153,9 +151,10 @@ class TripsTagsScreen extends StatelessWidget {
                                         AnimatedAmountText(
                                           amount: totalEgp,
                                           blurred: state.privacyBlurEnabled,
-                                          style: const TextStyle(
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w800,
+                                          style: GeebyTypography.mono(
+                                            size: 14,
+                                            weight: FontWeight.w600,
+                                            color: GeebyColors.terra(isDark),
                                           ),
                                         ),
                                       ],

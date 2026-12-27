@@ -26,6 +26,8 @@ dependencies:
   local_auth: ^2.3.0
   share_plus: ^10.1.4
   image_picker: ^1.1.2
+  file_picker: ^8.1.7
+  excel: ^4.0.6
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.0
 
@@ -41,7 +43,7 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/geeby_icon.png"
-  adaptive_icon_background: "#F8F9FD"
+  adaptive_icon_background: "#F2EAE0"
   adaptive_icon_foreground: "assets/icon/geeby_icon.png"
   remove_alpha_ios: true
 

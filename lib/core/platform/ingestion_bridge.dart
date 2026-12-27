@@ -101,6 +101,21 @@ class PlatformIngestionBridge {
         .map((e) => RawNotificationEvent.fromMap(e as Map<dynamic, dynamic>));
   }
 
+  /// Consumes a pending quick-action route launched from an iOS AppIntent,
+  /// Android App Shortcut, or Home Screen Widget (`quick_add` or `paste_sms`).
+  Future<String?> consumePendingShortcutAction() async {
+    if (!isAndroid && !isIOS) return null;
+    try {
+      return await _methodChannel.invokeMethod<String>(
+        'consumePendingShortcutAction',
+      );
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   /// Runs on-device Apple Vision OCR on an InstaPay/Bank receipt image (iOS).
   Future<String?> recognizeReceiptText(String imagePath) async {
     if (!isIOS) return null;

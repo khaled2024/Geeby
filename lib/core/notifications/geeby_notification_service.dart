@@ -182,21 +182,25 @@ class GeebyNotificationService {
     } catch (_) {}
   }
 
-  Future<void> showTestNotification() async {
+  Future<void> showTestNotification({bool isEnglish = false}) async {
     if (!_initialized) await initialize();
     try {
       await _plugin.show(
         9999,
-        'تنبيهات جيبي شغالة بنجاح',
-        'هننبهك تلقائياً قبل مواعيد الأقساط وعند وصول ميزانية أي فئة لـ 80%.',
-        const NotificationDetails(
+        isEnglish
+            ? 'Geeby Alerts Active'
+            : 'تنبيهات جَيْبي شغالة بنجاح',
+        isEnglish
+            ? 'We will alert you before upcoming bills and when any budget hits 80%.'
+            : 'هننبهك تلقائياً قبل مواعيد الأقساط وعند وصول ميزانية أي فئة لـ 80%.',
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'geeby_general',
-            'تنبيهات جيبي',
+            isEnglish ? 'Geeby Alerts' : 'تنبيهات جَيْبي',
             importance: Importance.high,
             priority: Priority.high,
           ),
-          iOS: DarwinNotificationDetails(
+          iOS: const DarwinNotificationDetails(
             presentAlert: true,
             presentBanner: true,
             presentSound: true,

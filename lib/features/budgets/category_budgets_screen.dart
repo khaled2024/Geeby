@@ -19,7 +19,6 @@ class CategoryBudgetsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
     final s = GeebyStrings.of(context);
 
     return LiquidGlassBackdrop(
@@ -36,57 +35,46 @@ class CategoryBudgetsScreen extends StatelessWidget {
 
               return Column(
                 children: [
+                  // Header (1:1 Cairo Paper Category Caps)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                     child: Row(
                       children: [
                         LiquidGlassCircleButton(
                           icon: s.backChevron,
                           onTap: () => Navigator.pop(context),
                         ),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                s.isEnglish
-                                    ? 'Category Budgets'
-                                    : 'ميزانيات الفئات',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                              ),
-                              Text(
-                                s.isEnglish
-                                    ? 'ميزانيات الفئات'
-                                    : 'Category Budgets',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      fontSize: 11,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.50),
-                                    ),
-                              ),
-                            ],
+                          child: Text(
+                            s.isEnglish ? 'Category Caps' : 'ميزانيات الفئات',
+                            style: GeebyTypography.serif(
+                              size: 24,
+                              weight: FontWeight.w700,
+                              color: GeebyColors.ink(isDark),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 40),
+                        Text(
+                          formatMoney(
+                            state.monthlyBudget,
+                            isEnglish: s.isEnglish,
+                          ),
+                          style: GeebyTypography.mono(
+                            size: 13.5,
+                            weight: FontWeight.w600,
+                            color: GeebyColors.terra(isDark),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Expanded(
                     child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 40),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
                       physics: const BouncingScrollPhysics(),
                       itemCount: categories.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, i) {
                         final cat = categories[i];
                         final limit = budgetMap[cat.id];
@@ -97,152 +85,112 @@ class CategoryBudgetsScreen extends StatelessWidget {
                         final isOver = limit != null && spent >= limit;
                         final isNear =
                             limit != null && !isOver && ratio >= 0.80;
+                        final remaining =
+                            limit != null ? (limit - spent).clamp(0.0, limit) : 0.0;
 
-                        final barColor = isOver
-                            ? GeebyColors.expenseDark
-                            : isNear
-                                ? GeebyColors.reviewDark
-                                : accent;
+                        final palette = GeebyColors.chartPalette(isDark);
+                        final barColor = (isOver || isNear)
+                            ? GeebyColors.terra(isDark)
+                            : palette[i % palette.length];
 
                         return GestureDetector(
                           onTap: () => _openLimitSheet(context, cat, limit),
                           child: LiquidGlassCard(
-                            borderRadius: 22,
-                            padding: const EdgeInsets.all(16),
-                            borderColor: isOver
-                                ? GeebyColors.expenseDark
-                                    .withValues(alpha: 0.55)
-                                : isNear
-                                    ? GeebyColors.reviewDark
-                                        .withValues(alpha: 0.5)
-                                    : null,
+                            borderRadius: 18,
+                            padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color:
-                                            cat.color.withValues(alpha: 0.16),
-                                        borderRadius: BorderRadius.circular(13),
-                                      ),
-                                      child: Icon(
-                                        cat.icon,
-                                        color: cat.color,
-                                        size: 20,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            cat.label(s.isEnglish),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            limit == null
-                                                ? (s.isEnglish
-                                                    ? 'Tap to set monthly cap'
-                                                    : 'اضغط لتحديد سقف شهري')
-                                                : (s.isEnglish
-                                                    ? 'Spent ${formatMoney(spent, isEnglish: true)} of ${formatMoney(limit, isEnglish: true)}'
-                                                    : 'صرفت ${formatMoney(spent)} من ${formatMoney(limit)}'),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
-                                          ),
-                                        ],
+                                      child: Text(
+                                        cat.label(s.isEnglish),
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: GeebyColors.ink(isDark),
+                                        ),
                                       ),
                                     ),
-                                    if (isOver || isNear)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isOver
-                                              ? (isDark
-                                                  ? GeebyColors.expenseDark
-                                                      .withValues(alpha: 0.18)
-                                                  : GeebyColors.expenseTint)
-                                              : (isDark
-                                                  ? GeebyColors.sandGold
-                                                      .withValues(alpha: 0.18)
-                                                  : GeebyColors.goldTint),
-                                          borderRadius:
-                                              BorderRadius.circular(99),
-                                        ),
-                                        child: Text(
-                                          isOver
-                                              ? (s.isEnglish
-                                                  ? 'Over limit'
-                                                  : 'تجاوزت الحد')
-                                              : (s.isEnglish
-                                                  ? 'Near 80%'
-                                                  : 'قربت 80%'),
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: isOver
-                                                ? (isDark
-                                                    ? GeebyColors.expenseDark
-                                                    : GeebyColors.expenseLight)
-                                                : (isDark
-                                                    ? GeebyColors.sandGold
-                                                    : GeebyColors.onGoldTint),
-                                          ),
-                                        ),
-                                      )
-                                    else if (limit != null)
+                                    const SizedBox(width: 8),
+                                    if (limit != null)
                                       Text(
-                                        '${(ratio * 100).round()}%',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w800,
-                                          color: accent,
+                                        '${formatMoney(spent, isEnglish: true).replaceFirst('EGP ', '')} / ${formatMoney(limit, isEnglish: s.isEnglish)}',
+                                        style: GeebyTypography.mono(
+                                          size: 12.5,
+                                          weight: FontWeight.w600,
+                                          color: barColor,
                                         ),
                                       )
                                     else
-                                      Icon(
-                                        CupertinoIcons.slider_horizontal_3,
-                                        size: 18,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withValues(alpha: 0.45),
+                                      Text(
+                                        s.isEnglish ? 'Set cap' : 'تحديد سقف',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: GeebyColors.muted(isDark),
+                                        ),
                                       ),
                                   ],
                                 ),
-                                if (limit != null) ...[
-                                  const SizedBox(height: 12),
-                                  ClipRRect(
+                                const SizedBox(height: 10),
+                                Container(
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: GeebyColors.elevated(isDark),
+                                    borderRadius: BorderRadius.circular(99),
+                                    border: Border.all(
+                                      color: GeebyColors.border(isDark)
+                                          .withValues(alpha: 0.6),
+                                      width: 0.6,
+                                    ),
+                                  ),
+                                  child: ClipRRect(
                                     borderRadius: BorderRadius.circular(99),
                                     child: TweenAnimationBuilder<double>(
                                       tween: Tween(begin: 0, end: ratio),
                                       duration:
-                                          const Duration(milliseconds: 650),
+                                          const Duration(milliseconds: 540),
                                       curve: Curves.easeOutCubic,
                                       builder: (ctx, val, _) =>
                                           LinearProgressIndicator(
                                         value: val,
-                                        minHeight: 7,
-                                        backgroundColor:
-                                            barColor.withValues(alpha: 0.14),
+                                        minHeight: 6,
+                                        backgroundColor: Colors.transparent,
                                         valueColor:
                                             AlwaysStoppedAnimation(barColor),
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
+                                const SizedBox(height: 9),
+                                Text(
+                                  limit == null
+                                      ? (s.isEnglish
+                                          ? 'Tap to set a monthly spending cap'
+                                          : 'اضغط لتحديد سقف شهري لهذه الفئة')
+                                      : isOver
+                                          ? (s.isEnglish
+                                              ? 'Over cap • ${formatMoney(spent - limit, isEnglish: true)} exceeded'
+                                              : 'تجاوزت الحد بـ ${formatMoney(spent - limit)}')
+                                          : isNear
+                                              ? (s.isEnglish
+                                                  ? 'Near cap • ${formatMoney(remaining, isEnglish: true)} left'
+                                                  : 'قربت من الحد • متبقي ${formatMoney(remaining)}')
+                                              : (s.isEnglish
+                                                  ? '${formatMoney(remaining, isEnglish: true)} remaining'
+                                                  : 'متبقي ${formatMoney(remaining)}'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: (isOver || isNear)
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: (isOver || isNear)
+                                        ? GeebyColors.terra(isDark)
+                                        : GeebyColors.muted(isDark),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -267,13 +215,14 @@ class CategoryBudgetsScreen extends StatelessWidget {
     GeebyCategory cat,
     double? currentLimit,
   ) {
+    final en = GeebyStrings.of(context).isEnglish;
     final ctrl = TextEditingController(
       text: currentLimit != null ? currentLimit.toStringAsFixed(0) : '',
     );
     showGeebyGlassSheet<void>(
       context: context,
       builder: (sheetCtx) => LiquidGlassSheetContainer(
-        title: 'سقف ${cat.nameAr}',
+        title: en ? '${cat.nameEn} Cap' : 'سقف ${cat.nameAr}',
         trailingAction: currentLimit != null
             ? LiquidGlassCircleButton(
                 icon: CupertinoIcons.trash,
@@ -293,14 +242,16 @@ class CategoryBudgetsScreen extends StatelessWidget {
               controller: ctrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'الحد الشهري للفئة (ج.م)',
-                hintText: 'مثلاً: 2500',
+              decoration: InputDecoration(
+                labelText: en
+                    ? 'Monthly Category Cap (EGP)'
+                    : 'الحد الشهري للفئة (ج.م)',
+                hintText: en ? 'e.g. 2500' : 'مثلاً: 2500',
               ),
             ),
             const SizedBox(height: 18),
             GeebyPrimaryButton(
-              label: 'حفظ السقف',
+              label: en ? 'Save Cap' : 'حفظ السقف',
               onPressed: () {
                 final val = double.tryParse(
                       ArabicNormalizer.normalize(ctrl.text)

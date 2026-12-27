@@ -95,7 +95,7 @@ class _InsightsTabState extends State<InsightsTab> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final s = GeebyStrings.of(context);
 
     return BlocBuilder<GeebyCubit, GeebyState>(
@@ -205,15 +205,15 @@ class _InsightsTabState extends State<InsightsTab> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? GeebyColors.mintGlow
-                          : GeebyColors.emeraldDeep,
+                      color: GeebyColors.ink(isDark),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       s.monthlyWrapped,
                       style: TextStyle(
-                        color: isDark ? GeebyColors.emeraldDeep : Colors.white,
+                        color: isDark
+                            ? GeebyColors.darkBg
+                            : GeebyColors.lightCard,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -361,13 +361,8 @@ class _InsightsTabState extends State<InsightsTab> {
                         ),
                         decoration: BoxDecoration(
                           color: momPct != null && momPct > 0
-                              ? (isDark
-                                  ? GeebyColors.expenseDark
-                                      .withValues(alpha: 0.16)
-                                  : GeebyColors.expenseTint)
-                              : (isDark
-                                  ? const Color(0xFF003824)
-                                  : GeebyColors.incomeTint),
+                              ? GeebyColors.terraTint(isDark)
+                              : GeebyColors.sageTint(isDark),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -384,12 +379,8 @@ class _InsightsTabState extends State<InsightsTab> {
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: momPct != null && momPct > 0
-                                ? (isDark
-                                    ? GeebyColors.expenseDark
-                                    : GeebyColors.expenseLight)
-                                : (isDark
-                                    ? GeebyColors.incomeDark
-                                    : GeebyColors.incomeLight),
+                                ? GeebyColors.terra(isDark)
+                                : GeebyColors.sage(isDark),
                           ),
                         ),
                       ),
@@ -402,33 +393,21 @@ class _InsightsTabState extends State<InsightsTab> {
                       LineChartData(
                         minY: 0,
                         maxY: maxY * 1.22,
-                        gridData: FlGridData(
-                          show: true,
-                          drawVerticalLine: false,
-                          horizontalInterval: (maxY / 2.5).clamp(1, 999999),
-                          getDrawingHorizontalLine: (_) => FlLine(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.06),
-                            strokeWidth: 1,
-                            dashArray: [4, 4],
-                          ),
-                        ),
+                        gridData: const FlGridData(show: false),
                         borderData: FlBorderData(show: false),
                         lineTouchData: LineTouchData(
                           handleBuiltInTouches: true,
                           touchTooltipData: LineTouchTooltipData(
-                            getTooltipColor: (_) => isDark
-                                ? const Color(0xFF1F2438)
-                                : const Color(0xFF11131C),
+                            getTooltipColor: (_) => GeebyColors.ink(isDark),
                             tooltipRoundedRadius: 12,
                             getTooltipItems: (spots) => spots
                                 .map(
                                   (s) => LineTooltipItem(
                                     formatMoney(s.y),
-                                    const TextStyle(
-                                      color: Colors.white,
+                                    TextStyle(
+                                      color: isDark
+                                          ? GeebyColors.darkBg
+                                          : GeebyColors.lightCard,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -489,28 +468,16 @@ class _InsightsTabState extends State<InsightsTab> {
                             isCurved: true,
                             curveSmoothness: 0.34,
                             preventCurveOverShooting: true,
-                            barWidth: 2.8,
+                            barWidth: 2.6,
                             color: accent,
-                            dotData: FlDotData(
-                              show: true,
-                              checkToShowDot: (spot, _) => spot.y > 0,
-                              getDotPainter: (spot, _, _, _) =>
-                                  FlDotCirclePainter(
-                                radius: 4.0,
-                                color: isDark
-                                    ? Colors.white
-                                    : GeebyColors.emeraldDeep,
-                                strokeWidth: 2.5,
-                                strokeColor: Colors.white,
-                              ),
-                            ),
+                            dotData: const FlDotData(show: false),
                             belowBarData: BarAreaData(
                               show: true,
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  accent.withValues(alpha: 0.18),
+                                  accent.withValues(alpha: 0.20),
                                   accent.withValues(alpha: 0.0),
                                 ],
                               ),
@@ -539,9 +506,11 @@ class _InsightsTabState extends State<InsightsTab> {
                     children: [
                       Text(
                         s.spendingDistribution,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style: GeebyTypography.serif(
+                          size: 18,
+                          weight: FontWeight.w700,
+                          color: GeebyColors.ink(isDark),
+                        ),
                       ),
                       if (activeValid)
                         GestureDetector(
@@ -554,6 +523,16 @@ class _InsightsTabState extends State<InsightsTab> {
                               fontWeight: FontWeight.w700,
                               color: accent,
                             ),
+                          ),
+                        )
+                      else if (byCategory.isNotEmpty)
+                        Text(
+                          s.isEnglish
+                              ? '${byCategory.length} categories'
+                              : '${byCategory.length} فئات',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: GeebyColors.muted(isDark),
                           ),
                         ),
                     ],
@@ -591,6 +570,7 @@ class _InsightsTabState extends State<InsightsTab> {
                         duration: const Duration(milliseconds: 900),
                         curve: Curves.easeOutCubic,
                         builder: (context, animVal, _) {
+                          final palette = GeebyColors.chartPalette(isDark);
                           return CustomPaint(
                             painter: _RoundedSegmentRingPainter(
                               segments: [
@@ -599,17 +579,13 @@ class _InsightsTabState extends State<InsightsTab> {
                                     fraction: total > 0
                                         ? byCategory[i].value / total
                                         : 0,
-                                    color: CategoriesCatalog.byId(
-                                      byCategory[i].key,
-                                    ).color,
+                                    color: palette[i % palette.length],
                                     highlighted: i == _selectedCategoryIdx,
                                   ),
                               ],
                               progress: animVal,
-                              trackColor: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.06),
+                              trackColor: GeebyColors.border(isDark)
+                                  .withValues(alpha: 0.45),
                             ),
                             child: Center(
                               child: Container(
@@ -617,66 +593,62 @@ class _InsightsTabState extends State<InsightsTab> {
                                 height: 142,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.04)
-                                      : Colors.black.withValues(alpha: 0.025),
+                                  color: GeebyColors.bg(isDark),
+                                  border: Border.all(
+                                    color: GeebyColors.border(isDark),
+                                    width: 0.8,
+                                  ),
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Container(
-                                      width: 34,
-                                      height: 34,
+                                      width: 30,
+                                      height: 30,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: (activeCat?.color ?? accent)
-                                            .withValues(alpha: 0.16),
+                                        color: GeebyColors.sageTint(isDark),
                                       ),
                                       child: Icon(
                                         activeCat?.icon ??
-                                            CupertinoIcons.chart_pie_fill,
-                                        size: 16,
-                                        color: activeCat?.color ?? accent,
+                                            CupertinoIcons.chart_pie,
+                                        size: 15,
+                                        color: activeValid
+                                            ? palette[_selectedCategoryIdx %
+                                                palette.length]
+                                            : GeebyColors.sage(isDark),
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 6),
                                     Text(
                                       activeCat?.label(s.isEnglish) ??
                                           s.monthTotal,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: activeCat?.color ??
-                                                Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface
-                                                    .withValues(alpha: 0.58),
-                                          ),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: GeebyColors.muted(isDark),
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
                                     AnimatedAmountText(
                                       amount: activeEntry?.value ?? total,
                                       blurred: state.privacyBlurEnabled,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium!
-                                          .copyWith(
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w800,
-                                          ),
+                                      style: GeebyTypography.serif(
+                                        size: 16.5,
+                                        weight: FontWeight.w700,
+                                        color: GeebyColors.ink(isDark),
+                                      ),
                                     ),
                                     if (activeEntry != null && total > 0)
                                       Text(
                                         '${((activeEntry.value / total) * 100).toStringAsFixed(0)}%',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: activeCat?.color,
+                                        style: GeebyTypography.mono(
+                                          size: 11,
+                                          weight: FontWeight.w600,
+                                          color: palette[_selectedCategoryIdx %
+                                              palette.length],
                                         ),
                                       ),
                                   ],
@@ -689,14 +661,15 @@ class _InsightsTabState extends State<InsightsTab> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Apple iPhone Storage-style Horizontal Segmented Bar
+                    // Cairo Paper Horizontal Segmented Bar
                     ClipRRect(
                       borderRadius: BorderRadius.circular(999),
                       child: SizedBox(
-                        height: 10,
+                        height: 8,
                         child: Row(
                           children: List.generate(byCategory.length, (i) {
-                            final cat = CategoriesCatalog.byId(byCategory[i].key);
+                            final palette = GeebyColors.chartPalette(isDark);
+                            final segColor = palette[i % palette.length];
                             final flex =
                                 ((byCategory[i].value / total) * 1000)
                                     .round()
@@ -705,10 +678,10 @@ class _InsightsTabState extends State<InsightsTab> {
                               flex: flex,
                               child: Container(
                                 margin: EdgeInsetsDirectional.only(
-                                  end: i < byCategory.length - 1 ? 3 : 0,
+                                  end: i < byCategory.length - 1 ? 4 : 0,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: cat.color,
+                                  color: segColor,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                               ),
@@ -717,71 +690,83 @@ class _InsightsTabState extends State<InsightsTab> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
 
-                    // Interactive Category Legend Pills
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.center,
-                      children: List.generate(byCategory.length, (i) {
-                        final cat = CategoriesCatalog.byId(byCategory[i].key);
-                        final selected = _selectedCategoryIdx == i;
-                        final pct = total > 0
-                            ? ((byCategory[i].value / total) * 100)
-                                .toStringAsFixed(0)
-                            : '0';
-                        return GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(
-                              () => _selectedCategoryIdx = selected ? -1 : i,
-                            );
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? cat.color.withValues(alpha: 0.22)
-                                  : cat.color.withValues(alpha: 0.09),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: selected
-                                    ? cat.color
-                                    : cat.color.withValues(alpha: 0.22),
-                                width: 0.9,
+                    // Cairo Paper 2-Column Tinted Category Legend Pills
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final palette = GeebyColors.chartPalette(isDark);
+                        final tints = GeebyColors.chartTintPalette(isDark);
+                        final pillW = (box.maxWidth - 10) / 2;
+                        return Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: List.generate(byCategory.length, (i) {
+                            final cat =
+                                CategoriesCatalog.byId(byCategory[i].key);
+                            final segColor = palette[i % palette.length];
+                            final segTint = tints[i % tints.length];
+                            final selected = _selectedCategoryIdx == i;
+                            final pct = total > 0
+                                ? ((byCategory[i].value / total) * 100)
+                                    .toStringAsFixed(0)
+                                : '0';
+                            return GestureDetector(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(
+                                  () =>
+                                      _selectedCategoryIdx = selected ? -1 : i,
+                                );
+                              },
+                              child: AnimatedContainer(
+                                width: pillW,
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 9,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: segTint,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: selected
+                                        ? segColor
+                                        : segColor.withValues(alpha: 0.28),
+                                    width: selected ? 1.4 : 0.9,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: segColor,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 7),
+                                    Flexible(
+                                      child: Text(
+                                        '${cat.label(s.isEnglish)} $pct%',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: GeebyColors.ink(isDark),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: cat.color,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '${cat.label(s.isEnglish)} $pct%',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                            );
+                          }),
                         );
-                      }),
+                      },
                     ),
                   ],
                 ],

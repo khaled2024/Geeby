@@ -48,7 +48,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final s = GeebyStrings.of(context);
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
 
     return Scaffold(
       body: AnimatedBuilder(
@@ -101,45 +101,9 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
             child: Container(
               width: double.infinity,
               height: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? const [
-                          Color(0xFF111420),
-                          Color(0xFF181B27),
-                          Color(0xFF111420),
-                        ]
-                      : const [
-                          Color(0xFFF6F7F9),
-                          Color(0xFFFFFFFF),
-                          Color(0xFFF6F7F9),
-                        ],
-                ),
-              ),
+              color: GeebyColors.bg(isDark),
               child: Stack(
                 children: [
-                  // Soft ambient pastel aurora halos
-                  Positioned(
-                    top: -100 + t * 30,
-                    right: -90,
-                    child: _SoftAuroraOrb(
-                      size: 300,
-                      color: GeebyColors.emeraldPrimary
-                          .withValues(alpha: isDark ? 0.18 : 0.10),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -110 + t * 25,
-                    left: -90,
-                    child: _SoftAuroraOrb(
-                      size: 320,
-                      color: GeebyColors.sandGold
-                          .withValues(alpha: isDark ? 0.18 : 0.14),
-                    ),
-                  ),
-
                   SafeArea(
                     child: SizedBox.expand(
                       child: Column(
@@ -172,7 +136,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                     opacity: nodeOpacity,
                                     scale: 1.0 - converge * 0.45,
                                     icon: CupertinoIcons.bolt_fill,
-                                    color: GeebyColors.emeraldPrimary,
+                                    color: GeebyColors.terra(isDark),
                                     isDark: isDark,
                                   ),
                                   _ConvergingNode(
@@ -181,7 +145,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                     opacity: nodeOpacity,
                                     scale: 1.0 - converge * 0.45,
                                     icon: CupertinoIcons.building_2_fill,
-                                    color: GeebyColors.incomeDark,
+                                    color: GeebyColors.sage(isDark),
                                     isDark: isDark,
                                   ),
                                   _ConvergingNode(
@@ -190,7 +154,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                     opacity: nodeOpacity,
                                     scale: 1.0 - converge * 0.45,
                                     icon: CupertinoIcons.chart_pie_fill,
-                                    color: GeebyColors.sandGold,
+                                    color: GeebyColors.amber(isDark),
                                     isDark: isDark,
                                   ),
                                 ],
@@ -208,26 +172,19 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(34),
-                                          color: isDark
-                                              ? Colors.white
-                                                  .withValues(alpha: 0.10)
-                                              : Colors.white
-                                                  .withValues(alpha: 0.90),
+                                          color: GeebyColors.card(isDark),
                                           border: Border.all(
-                                            color: isDark
-                                                ? Colors.white
-                                                    .withValues(alpha: 0.16)
-                                                : GeebyColors.lightBorder,
-                                            width: 1.1,
+                                            color: GeebyColors.border(isDark),
+                                            width: 1.0,
                                           ),
                                           boxShadow: [
                                             BoxShadow(
                                               color: GeebyColors.emeraldDeep
                                                   .withValues(
-                                                alpha: isDark ? 0.36 : 0.12,
+                                                alpha: isDark ? 0.30 : 0.08,
                                               ),
-                                              blurRadius: 24,
-                                              offset: const Offset(0, 10),
+                                              blurRadius: 20,
+                                              offset: const Offset(0, 8),
                                             ),
                                           ],
                                         ),
@@ -294,9 +251,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                               child: Text(
                                 s.appName,
                                 style: TextStyle(
-                                  color: isDark
-                                      ? Colors.white
-                                      : const Color(0xFF111528),
+                                  color: GeebyColors.ink(isDark),
                                   fontSize: 38,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.6,
@@ -335,10 +290,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                       : 'خزنتك الذكية لمصاريف InstaPay والبنوك',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: (isDark
-                                            ? Colors.white
-                                            : const Color(0xFF111528))
-                                        .withValues(alpha: 0.62),
+                                    color: GeebyColors.muted(isDark),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -446,44 +398,21 @@ class _ConvergingNode extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? const Color(0xFF1F253E)
-                  : Colors.white.withValues(alpha: 0.96),
+              color: GeebyColors.card(isDark),
               border: Border.all(
-                color: color.withValues(alpha: 0.35),
-                width: 1.1,
+                color: GeebyColors.border(isDark),
+                width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: color.withValues(alpha: 0.24),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
+                  color: GeebyColors.emeraldDeep.withValues(alpha: 0.10),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
             child: Icon(icon, size: 19, color: color),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SoftAuroraOrb extends StatelessWidget {
-  const _SoftAuroraOrb({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withValues(alpha: 0.0)],
         ),
       ),
     );

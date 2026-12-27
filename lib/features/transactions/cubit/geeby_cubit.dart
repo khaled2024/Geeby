@@ -15,10 +15,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/database/categories_catalog.dart';
 import '../../../core/database/geeby_database.dart';
 import '../../../core/deduplication/transaction_deduplicator.dart';
+import '../../../core/io/geeby_spreadsheet_service.dart';
 import '../../../core/notifications/geeby_notification_service.dart';
 import '../../../core/parser/egypt_transaction_parser.dart';
 import '../../../core/parser/parsed_transaction.dart';
 import '../../../core/platform/ingestion_bridge.dart';
+import '../../../core/platform/widget_sync_service.dart';
 import '../../../core/theme/geeby_theme.dart';
 import 'geeby_state.dart';
 
@@ -587,7 +589,9 @@ class GeebyCubit extends Cubit<GeebyState> {
             : 'تم إلغاء التسوية ورجوع المبلغ',
       ));
     } else {
-      emit(state.copyWith(lastStatusMessage: 'تم تحديث حالة التسوية'));
+      emit(state.copyWith(
+        lastStatusMessage: _t('تم تحديث حالة التسوية', 'Settlement updated'),
+      ));
     }
   }
 
@@ -723,32 +727,138 @@ class GeebyCubit extends Cubit<GeebyState> {
     }
   }
 
-  // Export CSV & JSON Backup
+  // Export Excel (.xlsx 2-sheet) & 2-file CSV & JSON Backup
+  GeebySpreadsheetSummaryInput _buildSummaryInput() =>
+      GeebySpreadsheetSummaryInput(
+        cycleStart: state.currentCycleStart,
+        cycleEnd: state.cycleEndForOffset(0),
+        monthlyBudget: state.monthlyBudget,
+        monthlyExpenses: state.monthlyExpenses,
+        monthlyIncome: state.monthlyIncome,
+        monthlySelfTransfers: state.monthlySelfTransfers,
+        safeToSpendToday: state.safeToSpendToday,
+        daysRemaining: state.daysRemainingInCycle,
+        expenseByCategory: state.expenseByCategory,
+      );
+
+  Future<void> exportExcelWorkbook() async {
+    try {
+      final rows = await _db.getAllTransactions();
+      final bytes = GeebySpreadsheetService.buildExcelWorkbookBytes(
+        transactions: rows,
+        summary: _buildSummaryInput(),
+        isEnglish: state.localeCode == 'en',
+      );
+      final dir = await getTemporaryDirectory();
+      final file = File(p.join(dir.path, 'geeby_report.xlsx'));
+      await file.writeAsBytes(bytes, flush: true);
+      await Share.shareXFiles(
+        [XFile(file.path)],
+        subject: _t('تقرير مصاريف جَيْبي (Excel)', 'Geeby Report (Excel)'),
+      );
+      emit(state.copyWith(
+        lastStatusMessage: _t(
+          'تم تجهيز ملف Excel بشيتين للمشاركة',
+          'Excel workbook (2 sheets) ready to share',
+        ),
+      ));
+    } catch (_) {
+      emit(state.copyWith(
+        lastStatusMessage:
+            _t('تعذر تصدير ملف Excel', 'Could not export Excel file'),
+      ));
+    }
+  }
+
   Future<void> exportTransactionsCsv() async {
     try {
       final rows = await _db.getAllTransactions();
-      final buf = StringBuffer(
-        'Date,Direction,Amount,Currency,Source,Merchant,Category,Status\n',
+      final isEn = state.localeCode == 'en';
+      final txCsv = GeebySpreadsheetService.buildTransactionsCsv(
+        transactions: rows,
+        isEnglish: isEn,
       );
-      for (final tx in rows) {
-        final dir = TransactionDirection.values[tx.direction.clamp(0, 2)].name;
-        final merchant = (tx.merchantOrRecipient ?? '').replaceAll(',', ' ');
-        buf.writeln(
-          '${tx.timestamp.toIso8601String()},$dir,${tx.amount},${tx.currency},${tx.sourceName},$merchant,${tx.categoryId},${tx.status}',
-        );
-      }
+      final summaryCsv = GeebySpreadsheetService.buildSummaryCsv(
+        summary: _buildSummaryInput(),
+        isEnglish: isEn,
+      );
       final dir = await getTemporaryDirectory();
-      final file = File(p.join(dir.path, 'geeby_report.csv'));
-      await file.writeAsString(buf.toString());
+      final txFile = File(p.join(dir.path, 'geeby_transactions.csv'));
+      final sumFile = File(p.join(dir.path, 'geeby_summary.csv'));
+      await txFile.writeAsString(txCsv);
+      await sumFile.writeAsString(summaryCsv);
       await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: 'تقرير مصاريف جيبي (CSV)',
+        [XFile(txFile.path), XFile(sumFile.path)],
+        subject: _t('تقارير مصاريف جَيْبي (CSV)', 'Geeby CSV Reports'),
       );
-      emit(state.copyWith(lastStatusMessage: 'تم تجهيز تقرير CSV للمشاركة'));
+      emit(state.copyWith(
+        lastStatusMessage: _t(
+          'تم تجهيز ملفي CSV (المعاملات + الملخص)',
+          '2 CSV files ready to share',
+        ),
+      ));
     } catch (_) {
-      emit(state.copyWith(lastStatusMessage: 'تعذر تصدير ملف CSV'));
+      emit(state.copyWith(
+        lastStatusMessage: _t('تعذر تصدير ملف CSV', 'Could not export CSV'),
+      ));
     }
   }
+
+  Future<void> importSpreadsheetRows(
+    List<ImportPreviewRow> rows, {
+    bool skipDuplicates = true,
+  }) async {
+    var imported = 0;
+    var skipped = 0;
+    for (final r in rows) {
+      if (!r.isValid) {
+        skipped++;
+        continue;
+      }
+      if (skipDuplicates && r.isDuplicate) {
+        skipped++;
+        continue;
+      }
+      await _db.insertTransaction(
+        TransactionsCompanion.insert(
+          amount: r.amount,
+          currency: Value(r.currency),
+          direction: r.direction.index,
+          status: const Value('confirmed'),
+          sourceName: r.sourceName,
+          merchantOrRecipient: Value(r.merchant),
+          categoryId: Value(r.categoryId),
+          note: Value(r.note),
+          timestamp: r.timestamp,
+          deduplicationHash: Value(r.deduplicationHash),
+        ),
+      );
+      imported++;
+    }
+    emit(state.copyWith(
+      lastStatusMessage: _t(
+        'تم استيراد $imported معاملة${skipped > 0 ? ' (تخطي $skipped)' : ''}',
+        'Imported $imported entries${skipped > 0 ? ' ($skipped skipped)' : ''}',
+      ),
+    ));
+    await syncHomeWidget();
+  }
+
+  Future<void> syncHomeWidget() async {
+    final remaining =
+        (state.monthlyBudget - state.monthlyExpenses).clamp(0.0, 99999999.0);
+    await GeebyWidgetSyncService.sync(
+      safeToSpendToday: state.safeToSpendToday,
+      remainingBudget: remaining,
+      monthlyExpenses: state.monthlyExpenses,
+      daysRemaining: state.daysRemainingInCycle,
+      privacyHidden: state.privacyBlurEnabled,
+      localeCode: state.localeCode,
+    );
+  }
+
+  Future<String?> consumePendingShortcutAction() =>
+      bridge.consumePendingShortcutAction();
 
   Future<void> exportJsonBackup() async {
     try {
@@ -782,17 +892,28 @@ class GeebyCubit extends Cubit<GeebyState> {
       await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload));
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: 'نسخة احتياطية من جيبي (JSON)',
+        subject: _t('نسخة احتياطية من جَيْبي (JSON)', 'Geeby Backup (JSON)'),
       );
-      emit(state.copyWith(lastStatusMessage: 'تم تجهيز النسخة الاحتياطية'));
+      emit(state.copyWith(
+        lastStatusMessage: _t(
+          'تم تجهيز النسخة الاحتياطية',
+          'Backup ready to share',
+        ),
+      ));
     } catch (_) {
-      emit(state.copyWith(lastStatusMessage: 'تعذر إنشاء النسخة الاحتياطية'));
+      emit(state.copyWith(
+        lastStatusMessage: _t(
+          'تعذر إنشاء النسخة الاحتياطية',
+          'Could not create backup',
+        ),
+      ));
     }
   }
 
   // Theme & Preferences
   Future<void> togglePrivacyBlur() async {
     emit(state.copyWith(privacyBlurEnabled: !state.privacyBlurEnabled));
+    await syncHomeWidget();
   }
 
   Future<void> toggleThemeMode() async {
@@ -866,7 +987,9 @@ class GeebyCubit extends Cubit<GeebyState> {
       bridge.recognizeReceiptText(imagePath);
 
   Future<void> sendTestNotification() async {
-    await _notifications.showTestNotification();
+    await _notifications.showTestNotification(
+      isEnglish: state.localeCode == 'en',
+    );
     emit(state.copyWith(
       lastStatusMessage: _t('تم إرسال إشعار تجريبي', 'Test notification sent'),
     ));

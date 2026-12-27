@@ -40,19 +40,23 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
 
   static const _egyptianSamples = [
     (
-      label: 'تحويل InstaPay',
+      labelAr: 'تحويل InstaPay',
+      labelEn: 'InstaPay Transfer',
       text: 'تم تحويل مبلغ ٤٢٠ ج.م إلى breadfast@instapay بنجاح',
     ),
     (
-      label: 'مشتريات CIB',
+      labelAr: 'مشتريات CIB',
+      labelEn: 'CIB Purchase',
       text: 'Your card ending 4821 was debited with EGP 890.00 at CARREFOUR.',
     ),
     (
-      label: 'تحويل لنفسي',
+      labelAr: 'تحويل لنفسي',
+      labelEn: 'Self Transfer',
       text: 'تم تحويل مبلغ 2,000 ج.م إلى khaled@instapay بنجاح',
     ),
     (
-      label: 'إشعار مبهم',
+      labelAr: 'إشعار مبهم',
+      labelEn: 'Vague Alert',
       text: 'تم تنفيذ معاملة جديدة على حسابك في QNB',
     ),
   ];
@@ -84,8 +88,8 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           // Silky Apple Sliding Segmented Control
           GeebySlidingSegment<int>(
             values: {
-              0: en ? 'Paste Bank / InstaPay SMS' : 'لصق رسالة بنك / InstaPay',
-              1: en ? 'Quick Manual Entry' : 'إدخال يدوي سريع',
+              0: en ? 'Paste Bank SMS' : 'لصق رسالة بنك',
+              1: en ? 'Manual Entry' : 'إدخال يدوي',
             },
             selected: _selectedMode,
             onChanged: (v) => setState(() {
@@ -128,24 +132,25 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
   }
 
   Widget _buildSmartPasteTab(bool isDark) {
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final terra = GeebyColors.terra(isDark);
+    final terraTint = GeebyColors.terraTint(isDark);
     final en = GeebyStrings.of(context).isEnglish;
 
     return Column(
       key: const ValueKey('paste'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // On-device Apple Vision OCR Receipt Scanner button (Stitch style)
+        // On-device Apple Vision OCR Receipt Scanner button (Cairo Paper Terracotta tint)
         GestureDetector(
           onTap: _scanningReceipt ? null : _pickAndScanReceipt,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
-              color: isDark ? GeebyColors.darkCard : Colors.white,
+              color: terraTint,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: isDark ? GeebyColors.darkBorder : GeebyColors.lightBorder,
+                color: terra.withValues(alpha: 0.32),
                 width: 1.0,
               ),
             ),
@@ -158,7 +163,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                   Icon(
                     CupertinoIcons.viewfinder_circle_fill,
                     size: 19,
-                    color: accent,
+                    color: terra,
                   ),
                 const SizedBox(width: 8),
                 Text(
@@ -170,7 +175,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: terra,
                   ),
                 ),
               ],
@@ -215,7 +220,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
           children: _egyptianSamples.map((s) {
             final active = _smsCtrl.text == s.text;
             return GeebyPillChip(
-              label: s.label,
+              label: en ? s.labelEn : s.labelAr,
               selected: active,
               onTap: () => setState(() => _smsCtrl.text = s.text),
             );

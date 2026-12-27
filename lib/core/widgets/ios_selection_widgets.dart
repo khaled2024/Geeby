@@ -28,8 +28,9 @@ class GeebySlidingSegment<T extends Object> extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF222638) : const Color(0xFFE9ECF2),
+        color: isDark ? GeebyColors.darkBg : GeebyColors.lightBg,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: GeebyColors.border(isDark)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -45,16 +46,8 @@ class GeebySlidingSegment<T extends Object> extends StatelessWidget {
                 width: itemWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: isDark ? GeebyColors.darkCard : Colors.white,
+                    color: GeebyColors.terra(isDark),
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: GeebyColors.emeraldDeep
-                            .withValues(alpha: isDark ? 0.24 : 0.06),
-                        blurRadius: 6,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -70,31 +63,31 @@ class GeebySlidingSegment<T extends Object> extends StatelessWidget {
                           onChanged(key);
                         }
                       },
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 180),
-                          style: TextStyle(
-                            fontFamily: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.fontFamily,
-                            fontSize: 13.5,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? (isDark
-                                    ? Colors.white
-                                    : GeebyColors.emeraldDeep)
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.56),
-                          ),
-                          child: Text(
-                            values[key]!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 180),
+                            style: TextStyle(
+                              fontFamily: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.fontFamily,
+                              fontSize: 13,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? (isDark
+                                      ? GeebyColors.darkBg
+                                      : Colors.white)
+                                  : GeebyColors.muted(isDark),
+                            ),
+                            child: Text(
+                              values[key]!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ),
@@ -130,12 +123,10 @@ class GeebyPillChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg =
-        isDark ? GeebyColors.mintGlow : GeebyColors.emeraldDeep;
-    final activeFg = isDark ? GeebyColors.emeraldDeep : Colors.white;
-    final inactiveBg = isDark ? GeebyColors.darkCard : Colors.white;
-    final inactiveFg =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.80);
+    final activeBg = GeebyColors.ink(isDark);
+    final activeFg = isDark ? GeebyColors.darkBg : GeebyColors.lightCard;
+    final inactiveBg = GeebyColors.card(isDark);
+    final inactiveFg = GeebyColors.ink(isDark).withValues(alpha: 0.80);
 
     return GestureDetector(
       onTap: () {
@@ -205,8 +196,8 @@ class _GeebyPrimaryButtonState extends State<GeebyPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldDeep;
-    final fg = isDark ? GeebyColors.emeraldDeep : Colors.white;
+    final bg = GeebyColors.ink(isDark);
+    final fg = isDark ? GeebyColors.darkBg : GeebyColors.lightCard;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -279,15 +270,8 @@ class GeebyGroupedSection extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    header!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.58),
-                        ),
+                    header!.toUpperCase(),
+                    style: GeebyTypography.sectionLabel(isDark),
                   ),
                 ),
                 ?trailing,
@@ -307,9 +291,7 @@ class GeebyGroupedSection extends StatelessWidget {
                     thickness: 0.5,
                     indent: 16,
                     endIndent: 16,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.10)
-                        : Colors.black.withValues(alpha: 0.07),
+                    color: GeebyColors.border(isDark),
                   ),
               ],
             ],
@@ -344,7 +326,8 @@ class GeebyCupertinoSliderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
+    final accentBg = GeebyColors.terraTint(isDark);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -363,16 +346,15 @@ class GeebyCupertinoSliderRow extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.14),
+                  color: accentBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   valueLabel,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: GeebyTypography.mono(
+                    size: 12.5,
+                    weight: FontWeight.w600,
                     color: accent,
-                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),

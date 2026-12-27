@@ -20,7 +20,7 @@ class GeebyStrings {
       isEnglish ? CupertinoIcons.chevron_left : CupertinoIcons.chevron_right;
 
   // Brand & Navigation
-  String get appName => isEnglish ? 'Geeby' : 'جيبي';
+  String get appName => isEnglish ? 'Geeby' : 'جَيْبي';
   String get navHome => isEnglish ? 'Home' : 'الرئيسية';
   String get navTransactions => isEnglish ? 'Activity' : 'المعاملات';
   String get navInsights => isEnglish ? 'Insights' : 'التحليلات';
@@ -124,7 +124,7 @@ class GeebyStrings {
   // Settings Tab
   String get settingsTitle => isEnglish ? 'Settings' : 'الإعدادات';
   String get vaultTitle =>
-      isEnglish ? 'Geeby • Personal Vault' : 'جيبي • خزنتك الشخصية';
+      isEnglish ? 'Geeby • Personal Vault' : 'جَيْبي • خزنتك الشخصية';
   String vaultSub(int txCount, int accCount) => isEnglish
       ? '$txCount transactions • $accCount accounts • Local only'
       : '$txCount معاملة • $accCount حساب • مشفر محلياً';
@@ -156,7 +156,7 @@ class GeebyStrings {
       isEnglish ? 'Preview Welcome Tour' : 'معاينة شاشة الترحيب';
   String get footerPrivacy => isEnglish
       ? 'Geeby v1.0 • 100% local privacy on your device'
-      : 'جيبي v1.0 • خصوصية محلية 100% على جهازك';
+      : 'جَيْبي v1.0 • خصوصية محلية 100% على جهازك';
 
   String categoryShareMeta(int count, double pct) {
     final pctStr = '${pct.toStringAsFixed(0)}%';

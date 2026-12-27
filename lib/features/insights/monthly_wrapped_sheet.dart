@@ -20,7 +20,7 @@ class MonthlyWrappedSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final accent = GeebyColors.terra(isDark);
     final s = GeebyStrings.of(context);
     final en = s.isEnglish;
 
@@ -51,41 +51,32 @@ class MonthlyWrappedSheet extends StatelessWidget {
                     : 'انتبه • اقتربت من سقف الميزانية')
                 : (en ? 'Over monthly budget' : 'تجاوزت الميزانية المحددة');
         final statusColor = state.budgetProgress < 0.70
-            ? const Color(0xFF6BF2C6)
+            ? GeebyColors.sage(isDark)
             : state.budgetProgress < 0.95
-                ? GeebyColors.sandGold
-                : const Color(0xFFFF8A96);
+                ? GeebyColors.amber(isDark)
+                : GeebyColors.terra(isDark);
+        final statusBg = state.budgetProgress < 0.70
+            ? GeebyColors.sageTint(isDark)
+            : state.budgetProgress < 0.95
+                ? GeebyColors.amberTint(isDark)
+                : GeebyColors.terraTint(isDark);
 
         return LiquidGlassSheetContainer(
           title: s.monthlyWrapped,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // ── Tailored Obsidian Metal Summary Card ──
+              // ── Cairo Paper Monthly Recap Card ──
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF1A1F33),
-                      Color(0xFF101320),
-                    ],
-                  ),
+                  color: GeebyColors.bg(isDark),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.10),
-                    width: 0.9,
+                    color: GeebyColors.border(isDark),
+                    width: 1.0,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0E1222).withValues(alpha: 0.20),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +90,7 @@ class MonthlyWrappedSheet extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: statusBg,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
@@ -116,10 +107,10 @@ class MonthlyWrappedSheet extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 statusText,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: statusColor,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -144,18 +135,19 @@ class MonthlyWrappedSheet extends StatelessWidget {
                     Text(
                       en ? 'Total Actual Spending' : 'إجمالي المصروفات الفعلية',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.75),
+                        color: GeebyColors.muted(isDark),
                         fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
                     AnimatedAmountText(
                       amount: state.monthlyExpenses,
                       blurred: state.privacyBlurEnabled,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
+                      style: GeebyTypography.serif(
+                        size: 32,
+                        weight: FontWeight.w700,
+                        color: GeebyColors.ink(isDark),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -164,27 +156,28 @@ class MonthlyWrappedSheet extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: state.budgetProgress,
                         minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        backgroundColor: GeebyColors.border(isDark),
                         valueColor: AlwaysStoppedAnimation(statusColor),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           '${s.remaining} ${formatMoney(state.freeToSpendRemaining, isEnglish: en)}',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            fontSize: 11.5,
+                          style: GeebyTypography.mono(
+                            size: 11.5,
+                            weight: FontWeight.w600,
+                            color: GeebyColors.muted(isDark),
                           ),
                         ),
                         Text(
                           en
                               ? '${savedBudgetPct.toStringAsFixed(0)}% budget left'
                               : 'متبقي ${savedBudgetPct.toStringAsFixed(0)}% من الميزانية',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: statusColor,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                           ),

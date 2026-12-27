@@ -121,21 +121,16 @@ class _LiquidGlassCircleButtonState extends State<LiquidGlassCircleButton> {
           height: widget.size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.white.withValues(alpha: 0.92),
+            color: GeebyColors.card(isDark),
             border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : GeebyColors.lightBorder,
-              width: 0.8,
+              color: GeebyColors.border(isDark),
+              width: 1.0,
             ),
           ),
           child: Icon(
             widget.icon,
             size: widget.iconSize,
-            color: widget.iconColor ??
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.85),
+            color: widget.iconColor ?? GeebyColors.ink(isDark),
           ),
         ),
       ),
@@ -203,14 +198,10 @@ class LiquidGlassSheetContainer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(32),
-                color: isDark
-                    ? const Color(0xFF151927).withValues(alpha: 0.94)
-                    : Colors.white.withValues(alpha: 0.95),
+                color: GeebyColors.card(isDark),
                 border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.white,
-                  width: 0.9,
+                  color: GeebyColors.border(isDark),
+                  width: 1.0,
                 ),
               ),
               child: SingleChildScrollView(
@@ -236,13 +227,11 @@ class LiquidGlassSheetContainer extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              style: GeebyTypography.serif(
+                                size: 20,
+                                weight: FontWeight.w700,
+                                color: GeebyColors.ink(isDark),
+                              ),
                             ),
                           ),
                           if (trailingAction != null) ...[
@@ -309,11 +298,10 @@ class DynamicGlassToast extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(999),
-                color: (isDark ? const Color(0xFF171C2C) : Colors.white)
-                    .withValues(alpha: 0.94),
+                color: GeebyColors.card(isDark),
                 border: Border.all(
                   color: accent.withValues(alpha: 0.45),
-                  width: 0.9,
+                  width: 1.0,
                 ),
               ),
               child: Row(
@@ -452,8 +440,7 @@ class _SquircleIconBtn extends StatelessWidget {
         child: Icon(
           icon,
           size: 16.5,
-          color: (isDark ? Colors.white : GeebyColors.emeraldDeep)
-              .withValues(alpha: 0.56),
+          color: GeebyColors.muted(isDark),
         ),
       ),
     );
