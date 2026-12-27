@@ -236,9 +236,10 @@ class TransactionTileCard extends StatelessWidget {
     final hasVisibleSecondary = tx.secondarySourceName != null &&
         !tx.secondarySourceName!.startsWith('recurring_') &&
         !tx.secondarySourceName!.startsWith('debt_');
+    final primarySource = s.localizeSource(tx.sourceName);
     final sourceLabel = hasVisibleSecondary
-        ? '${tx.sourceName} + ${tx.secondarySourceName}'
-        : tx.sourceName;
+        ? '$primarySource + ${s.localizeSource(tx.secondarySourceName!)}'
+        : primarySource;
 
     final titleText = (tx.merchantOrRecipient?.isNotEmpty == true)
         ? tx.merchantOrRecipient!

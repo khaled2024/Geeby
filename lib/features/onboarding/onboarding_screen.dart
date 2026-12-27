@@ -198,19 +198,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
                 decoration: BoxDecoration(
-                  color: GeebyColors.emeraldDeep,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.0),
+                    color: isDark
+                        ? GeebyColors.darkBorder
+                        : GeebyColors.lightBorder,
+                    width: 1.0,
                   ),
                 ),
-                child: const Icon(
-                  CupertinoIcons.creditcard_fill,
-                  size: 21,
-                  color: GeebyColors.incomeDark,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Image.asset(
+                    'assets/icon/geeby_icon.png',
+                    width: 46,
+                    height: 46,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

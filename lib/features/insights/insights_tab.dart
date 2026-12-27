@@ -872,7 +872,7 @@ class _InsightsTabState extends State<InsightsTab> {
                                           .titleMedium,
                                     ),
                                     Text(
-                                      '$count عمليات • ${(share * 100).toStringAsFixed(0)}%',
+                                      s.categoryShareMeta(count, share * 100),
                                       style:
                                           Theme.of(context).textTheme.bodySmall,
                                     ),

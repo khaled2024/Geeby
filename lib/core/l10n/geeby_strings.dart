@@ -59,7 +59,7 @@ class GeebyStrings {
 
   // Quick Actions Rail
   String get actionPaste => isEnglish ? 'Paste SMS' : 'لصق رسالة';
-  String get actionAdd => isEnglish ? 'Add Expense' : 'إضافة مصروف';
+  String get actionAdd => isEnglish ? 'Add' : 'إضافة مصروف';
   String get actionCommitments => isEnglish ? 'Bills' : 'الأقساط';
   String get actionBudgets => isEnglish ? 'Budgets' : 'الميزانيات';
   String get actionDebts => isEnglish ? 'Split' : 'ليك وعليك';
@@ -157,6 +157,39 @@ class GeebyStrings {
   String get footerPrivacy => isEnglish
       ? 'Geeby v1.0 • 100% local privacy on your device'
       : 'جيبي v1.0 • خصوصية محلية 100% على جهازك';
+
+  String categoryShareMeta(int count, double pct) {
+    final pctStr = '${pct.toStringAsFixed(0)}%';
+    if (isEnglish) {
+      return '$count ${count == 1 ? 'item' : 'items'} • $pctStr';
+    }
+    return '$count ${count == 1 ? 'عملية' : 'عمليات'} • $pctStr';
+  }
+
+  /// Translates common Egyptian payment source names dynamically between AR & EN.
+  String localizeSource(String raw) {
+    final key = raw.trim();
+    if (isEnglish) {
+      return switch (key) {
+        'كاش' => 'Cash',
+        'كارت بنك' => 'Bank Card',
+        'محفظة' => 'Wallet',
+        'بنك مصر' => 'Banque Misr',
+        'البنك الأهلي' => 'NBE',
+        'بنك' => 'Bank',
+        'InstaPay / تسوية' => 'InstaPay / Split',
+        _ => raw,
+      };
+    }
+    return switch (key.toLowerCase()) {
+      'cash' => 'كاش',
+      'bank card' => 'كارت بنك',
+      'wallet' => 'محفظة',
+      'banque misr' => 'بنك مصر',
+      'instapay / split' => 'InstaPay / تسوية',
+      _ => raw,
+    };
+  }
 
   // Clipboard Banner
   String clipboardDetected(String dirLabel) => isEnglish

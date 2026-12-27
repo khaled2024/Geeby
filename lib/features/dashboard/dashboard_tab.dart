@@ -970,7 +970,7 @@ class _ActionOrbState extends State<_ActionOrb> {
           scale: _pressed ? 0.9 : 1,
           duration: const Duration(milliseconds: 120),
           child: SizedBox(
-            width: 68,
+            width: 72,
             child: Column(
               children: [
                 Container(

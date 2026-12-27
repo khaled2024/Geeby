@@ -311,7 +311,7 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
               return Padding(
                 padding: const EdgeInsetsDirectional.only(end: 6),
                 child: GeebyPillChip(
-                  label: src,
+                  label: GeebyStrings.of(context).localizeSource(src),
                   selected: _manualSource == src,
                   onTap: () => setState(() => _manualSource = src),
                 ),
@@ -339,7 +339,10 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             child: Row(
-              children: _presetTags.map((tag) {
+              children: (en
+                      ? const ['#Trip', '#Eid', '#Home', '#Outing']
+                      : _presetTags)
+                  .map((tag) {
                 final active = _selectedTag == tag;
                 return Padding(
                   padding: const EdgeInsetsDirectional.only(end: 6),
@@ -356,14 +359,18 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
         ],
         const SizedBox(height: 20),
         GeebyPrimaryButton(
-          label: 'إضافة المعاملة',
+          label: en ? 'Add Transaction' : 'إضافة المعاملة',
           onPressed: () async {
             final normalizedAmount = ArabicNormalizer.normalize(_amountCtrl.text)
                 .replaceAll(',', '')
                 .trim();
             final amount = double.tryParse(normalizedAmount) ?? 0;
             if (amount <= 0) {
-              setState(() => _errorText = 'اكتب مبلغاً صحيحاً أكبر من 0');
+              setState(
+                () => _errorText = en
+                    ? 'Enter a valid amount greater than 0'
+                    : 'اكتب مبلغاً صحيحاً أكبر من 0',
+              );
               return;
             }
             setState(() => _errorText = null);
