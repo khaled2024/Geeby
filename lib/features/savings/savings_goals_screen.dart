@@ -34,30 +34,64 @@ class SavingsGoalsScreen extends StatelessWidget {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                     child: Row(
                       children: [
                         LiquidGlassCircleButton(
                           icon: s.backChevron,
                           onTap: () => Navigator.pop(context),
                         ),
-                        const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            en ? 'Goals & Gam3eya' : 'الجمعيات والأهداف',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                          child: Column(
+                            children: [
+                              Text(
+                                en ? 'Savings & Gam3eya' : 'الجمعيات والأهداف',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              Text(
+                                en ? 'الجمعيات والأهداف' : 'Savings & Gam3eya',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize: 11,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.50),
+                                    ),
+                              ),
+                            ],
                           ),
                         ),
-                        LiquidGlassCircleButton(
-                          icon: CupertinoIcons.plus,
-                          iconColor: accent,
-                          onTap: () => _openAddGoalSheet(context),
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            _openAddGoalSheet(context);
+                          },
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isDark
+                                  ? GeebyColors.mintGlow
+                                  : GeebyColors.emeraldDeep,
+                            ),
+                            child: Icon(
+                              CupertinoIcons.plus,
+                              size: 19,
+                              color: isDark
+                                  ? GeebyColors.emeraldDeep
+                                  : Colors.white,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -67,17 +101,28 @@ class SavingsGoalsScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        LiquidGlassCard(
-                          borderRadius: 26,
+                        // Obsidian Ink Vault Savings Hero Card (Stitch style)
+                        Container(
                           padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: GeebyColors.emeraldDeep,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              width: 1.0,
+                            ),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 en
-                                    ? 'Total Saved & Gam3eya'
+                                    ? 'Total Saved Across Vault'
                                     : 'إجمالي المدخرات والجمعيات',
-                                style: Theme.of(context).textTheme.bodySmall,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: Colors.white.withValues(alpha: 0.68),
+                                ),
                               ),
                               const SizedBox(height: 6),
                               AnimatedAmountText(
@@ -86,11 +131,14 @@ class SavingsGoalsScreen extends StatelessWidget {
                                 style: Theme.of(context)
                                     .textTheme
                                     .displaySmall!
-                                    .copyWith(fontSize: 28),
+                                    .copyWith(
+                                      fontSize: 28,
+                                      color: Colors.white,
+                                    ),
                               ),
                             ],
                           ),
-                        ).animate().fadeIn(duration: 340.ms).slideY(begin: 0.05),
+                        ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.04),
                         const SizedBox(height: 16),
                         if (state.savingsGoals.isEmpty)
                           LiquidGlassCard(
@@ -197,7 +245,11 @@ class SavingsGoalsScreen extends StatelessWidget {
                                                   goal.title,
                                                   style: Theme.of(context)
                                                       .textTheme
-                                                      .titleMedium,
+                                                      .titleMedium
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
                                                 ),
                                                 const SizedBox(height: 4),
                                                 Text(
@@ -210,47 +262,53 @@ class SavingsGoalsScreen extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            CupertinoButton(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 12,
-                                                vertical: 6,
-                                              ),
-                                              minimumSize: const Size(0, 30),
-                                              color: ringColor.withValues(
-                                                  alpha: 0.16),
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              onPressed: () =>
-                                                  _openDepositSheet(
-                                                context,
-                                                goal,
-                                              ),
-                                              child: Text(
-                                                en ? '+ Deposit' : '+ إيداع',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: ringColor,
-                                                ),
-                                              ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Divider(
+                                      height: 1,
+                                      color: isDark
+                                          ? GeebyColors.darkBorder
+                                          : GeebyColors.lightBorder,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        CupertinoButton(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 7,
+                                          ),
+                                          minimumSize: const Size(0, 32),
+                                          color: isDark
+                                              ? const Color(0xFF003824)
+                                              : GeebyColors.emeraldTint,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                          onPressed: () =>
+                                              _openDepositSheet(context, goal),
+                                          child: Text(
+                                            en ? '+ Deposit' : '+ إيداع',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: isDark
+                                                  ? GeebyColors.mintGlow
+                                                  : GeebyColors.onEmeraldTint,
                                             ),
-                                            const SizedBox(height: 6),
-                                            GeebyEditDeleteActions(
-                                              itemTitle: goal.title,
-                                              onEdit: () => _openAddGoalSheet(
-                                                context,
-                                                existing: goal,
-                                              ),
-                                              onDelete: () => context
-                                                  .read<GeebyCubit>()
-                                                  .deleteSavingsGoal(goal.id),
-                                            ),
-                                          ],
+                                          ),
+                                        ),
+                                        GeebyEditDeleteActions(
+                                          itemTitle: goal.title,
+                                          onEdit: () => _openAddGoalSheet(
+                                            context,
+                                            existing: goal,
+                                          ),
+                                          onDelete: () => context
+                                              .read<GeebyCubit>()
+                                              .deleteSavingsGoal(goal.id),
                                         ),
                                       ],
                                     ),

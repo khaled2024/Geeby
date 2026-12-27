@@ -21,7 +21,6 @@ class CommitmentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
     final s = GeebyStrings.of(context);
     final en = s.isEnglish;
 
@@ -33,32 +32,70 @@ class CommitmentsScreen extends StatelessWidget {
             builder: (context, state) {
               return Column(
                 children: [
-                  // Top iOS Navigation Bar
+                  // Top iOS Navigation Bar (Stitch centered title + Obsidian + button)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                     child: Row(
                       children: [
                         LiquidGlassCircleButton(
                           icon: s.backChevron,
                           onTap: () => Navigator.pop(context),
                         ),
-                        const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            en ? 'Bills & Subscriptions' : 'الأقساط والاشتراكات',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                          child: Column(
+                            children: [
+                              Text(
+                                en
+                                    ? 'Bills & Installments'
+                                    : 'الأقساط والاشتراكات',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              Text(
+                                en
+                                    ? 'الأقساط والاشتراكات'
+                                    : 'Bills & Installments',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize: 11,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.50),
+                                    ),
+                              ),
+                            ],
                           ),
                         ),
-                        LiquidGlassCircleButton(
-                          icon: CupertinoIcons.plus,
-                          iconColor: accent,
-                          onTap: () => _openAddSheet(context),
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            _openAddSheet(context);
+                          },
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isDark
+                                  ? GeebyColors.mintGlow
+                                  : GeebyColors.emeraldDeep,
+                            ),
+                            child: Icon(
+                              CupertinoIcons.plus,
+                              size: 19,
+                              color: isDark
+                                  ? GeebyColors.emeraldDeep
+                                  : Colors.white,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -68,26 +105,29 @@ class CommitmentsScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        // Bento Hero Summary
-                        LiquidGlassCard(
-                          borderRadius: 26,
+                        // Obsidian Ink Hero Summary (Stitch style)
+                        Container(
                           padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: GeebyColors.emeraldDeep,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              width: 1.0,
+                            ),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 en
-                                    ? 'Remaining commitments this month'
+                                    ? 'Remaining Unpaid Commitments'
                                     : 'الالتزامات المتبقية هذا الشهر',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.6),
-                                    ),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withValues(alpha: 0.68),
+                                ),
                               ),
                               const SizedBox(height: 6),
                               AnimatedAmountText(
@@ -96,39 +136,82 @@ class CommitmentsScreen extends StatelessWidget {
                                 style: Theme.of(context)
                                     .textTheme
                                     .displaySmall!
-                                    .copyWith(fontSize: 28),
+                                    .copyWith(
+                                      fontSize: 28,
+                                      color: Colors.white,
+                                    ),
+                              ),
+                              const SizedBox(height: 14),
+                              Divider(
+                                height: 1,
+                                color: Colors.white.withValues(alpha: 0.10),
                               ),
                               const SizedBox(height: 14),
                               Row(
                                 children: [
                                   Expanded(
-                                    child: _MiniPill(
-                                      label: en
-                                          ? 'Total Commitments'
-                                          : 'إجمالي الالتزامات',
-                                      value: formatMoney(
-                                        state.totalMonthlyCommitments,
-                                        isEnglish: en,
-                                      ),
-                                      color: accent,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          en
+                                              ? 'Total Monthly'
+                                              : 'إجمالي الالتزامات',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.60),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          formatMoney(
+                                            state.totalMonthlyCommitments,
+                                            isEnglish: en,
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
                                   Expanded(
-                                    child: _MiniPill(
-                                      label: s.freeToSpend,
-                                      value: formatMoney(
-                                        state.freeToSpendRemaining,
-                                        isEnglish: en,
-                                      ),
-                                      color: GeebyColors.incomeDark,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          s.freeToSpend,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.60),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          formatMoney(
+                                            state.freeToSpendRemaining,
+                                            isEnglish: en,
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: GeebyColors.incomeDark,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ],
                           ),
-                        ).animate().fadeIn(duration: 360.ms).slideY(begin: 0.05),
+                        ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.04),
                         const SizedBox(height: 18),
 
                         if (state.recurringItems.isEmpty)
@@ -434,40 +517,6 @@ class CommitmentsScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _MiniPill extends StatelessWidget {
-  const _MiniPill({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: TextStyle(fontSize: 11, color: color)),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-        ],
       ),
     );
   }

@@ -60,38 +60,33 @@ class SettingsTab extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF1A1F33),
-                    Color(0xFF101320),
-                  ],
-                ),
+                borderRadius: BorderRadius.circular(24),
+                color: GeebyColors.emeraldDeep,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.10),
+                  color: const Color(0xFF2D303D),
                   width: 0.9,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0E1222).withValues(alpha: 0.16),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
               ),
               child: Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      'assets/icon/geeby_icon.png',
-                      width: 52,
-                      height: 52,
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: GeebyColors.obsidianSurface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: const Color(0xFF2D303D),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.shield_lefthalf_fill,
+                      size: 22,
+                      color: GeebyColors.incomeDark,
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,39 +95,60 @@ class SettingsTab extends StatelessWidget {
                           s.vaultTitle,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: syncHealthy
-                                    ? const Color(0xFF6BF2C6)
-                                    : GeebyColors.reviewDark,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                s.vaultSub(
-                                  state.transactions.length,
-                                  state.userAccounts.length,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.80),
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: 3),
+                        Text(
+                          s.isEnglish
+                              ? '${state.userAccounts.length} accounts • ${state.transactions.length} transactions'
+                              : '${state.userAccounts.length} حساب • ${state.transactions.length} معاملة',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFA8AABB),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: GeebyColors.obsidianSurface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: const Color(0xFF2D303D),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: syncHealthy
+                                ? GeebyColors.incomeDark
+                                : GeebyColors.reviewDark,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          s.isEnglish ? 'Local only' : 'محلي فقط',
+                          style: const TextStyle(
+                            color: GeebyColors.incomeDark,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
@@ -831,14 +847,17 @@ class _SettingsNavRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         child: Row(
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: iconBg,
-                borderRadius: BorderRadius.circular(9),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: Icon(
+                icon,
+                size: 19,
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.78),
               ),
-              child: Icon(icon, size: 17, color: Colors.white),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -901,14 +920,17 @@ class _SettingsToggleRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(9),
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: Icon(
+              icon,
+              size: 19,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.78),
             ),
-            child: Icon(icon, size: 17, color: Colors.white),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -922,7 +944,7 @@ class _SettingsToggleRow extends StatelessWidget {
           ),
           CupertinoSwitch(
             value: value,
-            activeTrackColor: iconBg,
+            activeTrackColor: GeebyColors.emeraldPrimary,
             onChanged: (v) {
               HapticFeedback.selectionClick();
               onChanged(v);

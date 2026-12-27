@@ -109,21 +109,18 @@ class DashboardTab extends StatelessWidget {
               ),
             ),
 
-            // ── Hero wallet card with live sparkline & Apple Card shimmer ──
+            // ── Hero Obsidian Card (1:1 Stitch Quiet Luxury) ──
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                child: AppleCardAmbientShimmer(
-                  borderRadius: 30,
-                  child: _HeroCard(
-                    state: state,
-                    spots: _cumulativeSpots(state),
-                    onEditBudget: () => _openQuickBudgetSheet(context),
-                  ),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: _HeroCard(
+                  state: state,
+                  spots: _cumulativeSpots(state),
+                  onEditBudget: () => _openQuickBudgetSheet(context),
                 )
                     .animate()
-                    .fadeIn(duration: 480.ms)
-                    .slideY(begin: 0.06, curve: Curves.easeOutCubic),
+                    .fadeIn(duration: 320.ms)
+                    .slideY(begin: 0.04, curve: Curves.easeOutCubic),
               ),
             ),
 
@@ -151,22 +148,27 @@ class DashboardTab extends StatelessWidget {
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 42,
-                            height: 42,
+                            width: 46,
+                            height: 46,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
                                 CircularProgressIndicator(
                                   value: (1.0 - usedRatio).clamp(0.0, 1.0),
-                                  strokeWidth: 4,
+                                  strokeWidth: 4.5,
                                   backgroundColor:
-                                      safeColor.withValues(alpha: 0.16),
+                                      safeColor.withValues(alpha: 0.14),
                                   valueColor: AlwaysStoppedAnimation(safeColor),
                                 ),
-                                Icon(
-                                  CupertinoIcons.shield_lefthalf_fill,
-                                  size: 16,
-                                  color: safeColor,
+                                Text(
+                                  '${((1.0 - usedRatio).clamp(0.0, 1.0) * 100).round()}%',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface,
+                                  ),
                                 ),
                               ],
                             ),
@@ -181,7 +183,13 @@ class DashboardTab extends StatelessWidget {
                                   style: Theme.of(context)
                                       .textTheme
                                       .bodySmall
-                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withValues(alpha: 0.62),
+                                      ),
                                 ),
                                 const SizedBox(height: 2),
                                 AnimatedAmountText(
@@ -191,9 +199,8 @@ class DashboardTab extends StatelessWidget {
                                       .textTheme
                                       .titleMedium!
                                       .copyWith(
-                                        fontSize: 17,
+                                        fontSize: 18,
                                         fontWeight: FontWeight.w800,
-                                        color: safeColor,
                                       ),
                                 ),
                                 Text(
@@ -220,7 +227,9 @@ class DashboardTab extends StatelessWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: accent.withValues(alpha: 0.12),
+                              color: isDark
+                                  ? const Color(0xFF003824)
+                                  : GeebyColors.emeraldTint,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
@@ -228,7 +237,9 @@ class DashboardTab extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: accent,
+                                color: isDark
+                                    ? GeebyColors.mintGlow
+                                    : GeebyColors.onEmeraldTint,
                               ),
                             ),
                           ),
@@ -314,38 +325,42 @@ class DashboardTab extends StatelessWidget {
               ),
             ),
 
-            // ── Needs review banner ──
+            // ── Needs review banner (Stitch Warm Champagne #FFEEDA) ──
             if (reviewItems.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
                   child: GestureDetector(
                     onTap: () => _openReviewSheet(context, reviewItems.first),
-                    child: LiquidGlassCard(
-                      borderRadius: 20,
+                    child: Container(
                       padding: const EdgeInsets.all(14),
-                      borderColor: (isDark
-                              ? GeebyColors.reviewDark
-                              : GeebyColors.reviewLight)
-                          .withValues(alpha: 0.55),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF2B2212)
+                            : GeebyColors.goldTint,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: GeebyColors.sandGold.withValues(alpha: 0.35),
+                          width: 0.9,
+                        ),
+                      ),
                       child: Row(
                         children: [
                           Container(
                             width: 38,
                             height: 38,
                             decoration: BoxDecoration(
-                              color: (isDark
-                                      ? GeebyColors.reviewDark
-                                      : GeebyColors.reviewLight)
-                                  .withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(12),
+                              shape: BoxShape.circle,
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.white,
                             ),
                             child: Icon(
-                              CupertinoIcons.exclamationmark_circle_fill,
-                              size: 20,
+                              CupertinoIcons.chat_bubble_text_fill,
+                              size: 18,
                               color: isDark
-                                  ? GeebyColors.reviewDark
-                                  : GeebyColors.reviewLight,
+                                  ? GeebyColors.sandGold
+                                  : GeebyColors.onGoldTint,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -357,21 +372,40 @@ class DashboardTab extends StatelessWidget {
                                   s.needsReviewTitle(reviewItems.length),
                                   style: Theme.of(context)
                                       .textTheme
-                                      .titleMedium
-                                      ?.copyWith(fontSize: 14),
+                                      .titleSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark
+                                            ? GeebyColors.sandGold
+                                            : GeebyColors.onGoldTint,
+                                      ),
                                 ),
                                 Text(
                                   s.needsReviewSub,
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: (isDark
+                                                ? Colors.white
+                                                : GeebyColors.onGoldTint)
+                                            .withValues(alpha: 0.78),
+                                      ),
                                 ),
                               ],
                             ),
                           ),
-                          Icon(s.forwardChevron, size: 16),
+                          Icon(
+                            s.forwardChevron,
+                            size: 16,
+                            color: isDark
+                                ? GeebyColors.sandGold
+                                : GeebyColors.onGoldTint,
+                          ),
                         ],
                       ),
                     ),
-                  ).animate().fadeIn(delay: 260.ms).slideY(begin: 0.06),
+                  ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.04),
                 ),
               ),
 
@@ -642,273 +676,215 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = GeebyStrings.of(context);
-    final mom = state.monthOverMonthChangePct;
     final remaining =
         (state.monthlyBudget - state.monthlyExpenses).clamp(0.0, 9999999.0);
+    final pctUsed = (state.budgetProgress * 100).clamp(0.0, 999.0);
     final over = state.budgetProgress > 0.85;
 
     return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1A1F33), Color(0xFF101320)],
-        ),
+        color: GeebyColors.emeraldDeep,
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.10),
+          color: const Color(0xFF2D303D),
           width: 0.9,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0E1222).withValues(alpha: 0.22),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Row 1: Green live dot + label on start, Dark budget pill on end
+          Row(
             children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          s.monthlyExpenses,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.78),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      if (mom != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                mom <= 0
-                                    ? CupertinoIcons.arrow_down_right
-                                    : CupertinoIcons.arrow_up_right,
-                                size: 11,
-                                color: mom <= 0
-                                    ? const Color(0xFF7CF2C8)
-                                    : const Color(0xFFFFB3BB),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${mom.abs().toStringAsFixed(0)}%',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
+              Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: GeebyColors.incomeDark,
+                ),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  s.monthlyExpenses,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFA8AABB),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(height: 8),
-                  AnimatedAmountText(
-                    amount: state.monthlyExpenses,
-                    blurred: state.privacyBlurEnabled,
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: onEditBudget,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: GeebyColors.obsidianSurface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: const Color(0xFF2D303D),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    '${s.budget} ${formatMoney(state.monthlyBudget, isEnglish: s.isEnglish)} • ${s.day} ${state.billingCycleStartDay}',
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 38,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.8,
+                      color: Color(0xFFD6D8E4),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  GestureDetector(
-                    onTap: onEditBudget,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '${s.budget} ${formatMoney(state.monthlyBudget, isEnglish: s.isEnglish)} • ${s.day} ${state.billingCycleStartDay}',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                            ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Row 2: Big Amount on start + Inline Emerald Sparkline on end
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: AnimatedAmountText(
+                  amount: state.monthlyExpenses,
+                  blurred: state.privacyBlurEnabled,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 108,
+                height: 36,
+                child: LineChart(
+                  LineChartData(
+                    minY: 0,
+                    gridData: const FlGridData(show: false),
+                    titlesData: const FlTitlesData(show: false),
+                    borderData: FlBorderData(show: false),
+                    lineTouchData: const LineTouchData(enabled: false),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: state.monthlyExpenses > 0
+                            ? spots
+                            : const [
+                                FlSpot(0, 1),
+                                FlSpot(1, 1),
+                                FlSpot(2, 1),
+                              ],
+                        isCurved: true,
+                        curveSmoothness: 0.3,
+                        barWidth: 2.2,
+                        color: GeebyColors.incomeDark,
+                        dotData: FlDotData(
+                          show: true,
+                          checkToShowDot: (spot, barData) =>
+                              spot == barData.spots.last,
+                          getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                            radius: 3.2,
+                            color: GeebyColors.incomeDark,
+                            strokeWidth: 0,
                           ),
-                          const SizedBox(width: 5),
-                          Icon(
-                            CupertinoIcons.pencil,
-                            size: 11,
-                            color: GeebyColors.sandGold,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // live cumulative spending sparkline or calm zero-state hint
-                  if (state.monthlyExpenses <= 0)
-                    Container(
-                      height: 54,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        s.emptySparklineHint,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 11.5,
                         ),
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      height: 62,
-                      child: LineChart(
-                      LineChartData(
-                        minY: 0,
-                        gridData: const FlGridData(show: false),
-                        titlesData: const FlTitlesData(show: false),
-                        borderData: FlBorderData(show: false),
-                        lineTouchData: const LineTouchData(enabled: false),
-                        lineBarsData: [
-                          LineChartBarData(
-                            spots: spots,
-                            isCurved: true,
-                            curveSmoothness: 0.3,
-                            barWidth: 3,
-                            color: Colors.white,
-                            dotData: const FlDotData(show: false),
-                            belowBarData: BarAreaData(
-                              show: true,
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.30),
-                                  Colors.white.withValues(alpha: 0.0),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeOutCubic,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: state.budgetProgress),
-                      duration: const Duration(milliseconds: 1000),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, v, _) => LinearProgressIndicator(
-                        value: v,
-                        minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.18),
-                        valueColor: AlwaysStoppedAnimation(
-                          over ? const Color(0xFFFFB3BB) : GeebyColors.sandGold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${s.remaining} ${formatMoney(remaining, isEnglish: s.isEnglish)}',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        '${(state.budgetProgress * 100).toStringAsFixed(0)}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        belowBarData: BarAreaData(show: false),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  // glass stat strip
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        _HeroStat(
-                          label: s.income,
-                          amount: state.monthlyIncome,
-                          blurred: state.privacyBlurEnabled,
-                          color: const Color(0xFF7CF2C8),
-                        ),
-                        _divider(),
-                        _HeroStat(
-                          label: s.selfTransfers,
-                          amount: state.monthlySelfTransfers,
-                          blurred: state.privacyBlurEnabled,
-                          color: const Color(0xFF9CCBFF),
-                        ),
-                        _divider(),
-                        _HeroStat(
-                          label: s.freeToSpend,
-                          amount: state.freeToSpendRemaining,
-                          blurred: state.privacyBlurEnabled,
-                          color: GeebyColors.sandGold,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Row 3: Thin Emerald Progress Bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: state.budgetProgress),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 5,
+                backgroundColor: GeebyColors.obsidianSurface,
+                valueColor: AlwaysStoppedAnimation(
+                  over ? GeebyColors.expenseDark : GeebyColors.incomeDark,
+                ),
               ),
             ),
           ),
-        );
-  }
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                s.isEnglish
+                    ? '${pctUsed.toStringAsFixed(1)}% used'
+                    : 'استهلكت ${pctUsed.toStringAsFixed(1)}%',
+                style: const TextStyle(
+                  color: Color(0xFFA8AABB),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                '${formatMoney(remaining, isEnglish: s.isEnglish)} ${s.remaining}',
+                style: const TextStyle(
+                  color: GeebyColors.sandGold,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            height: 0.8,
+            color: const Color(0xFF2D303D),
+          ),
+          const SizedBox(height: 14),
 
-  Widget _divider() => Container(
-        width: 0.8,
-        height: 30,
-        color: Colors.white.withValues(alpha: 0.18),
-      );
+          // Row 4: Clean 3-column summary (flat, no nested box)
+          Row(
+            children: [
+              _HeroStat(
+                label: s.income,
+                amount: state.monthlyIncome,
+                blurred: state.privacyBlurEnabled,
+                color: GeebyColors.incomeDark,
+              ),
+              _HeroStat(
+                label: s.selfTransfers,
+                amount: state.monthlySelfTransfers,
+                blurred: state.privacyBlurEnabled,
+                color: GeebyColors.selfTransferDark,
+              ),
+              _HeroStat(
+                label: s.freeToSpend,
+                amount: state.freeToSpendRemaining,
+                blurred: state.privacyBlurEnabled,
+                color: Colors.white,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _HeroStat extends StatelessWidget {
@@ -928,24 +904,25 @@ class _HeroStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
+            style: const TextStyle(
+              color: Color(0xFFA8AABB),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 4),
           AnimatedAmountText(
             amount: amount,
             blurred: blurred,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
+            style: TextStyle(
+              color: color,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -997,24 +974,31 @@ class _ActionOrbState extends State<_ActionOrb> {
             child: Column(
               children: [
                 Container(
-                  width: 58,
-                  height: 58,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        widget.color.withValues(alpha: isDark ? 0.30 : 0.22),
-                        widget.color.withValues(alpha: isDark ? 0.12 : 0.08),
-                      ],
-                    ),
+                    color: isDark ? GeebyColors.darkCard : Colors.white,
                     border: Border.all(
-                      color: widget.color.withValues(alpha: 0.35),
-                      width: 0.9,
+                      color: isDark
+                          ? GeebyColors.darkBorder
+                          : GeebyColors.lightBorder,
+                      width: 1.0,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: GeebyColors.emeraldDeep
+                            .withValues(alpha: isDark ? 0.14 : 0.03),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
                   ),
-                  child: Icon(widget.icon, size: 23, color: widget.color),
+                  child: Icon(
+                    widget.icon,
+                    size: 21,
+                    color: isDark ? Colors.white : GeebyColors.emeraldDeep,
+                  ),
                 ),
                 const SizedBox(height: 7),
                 Text(
@@ -1075,7 +1059,6 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) {
     final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
     final smoothT = Curves.easeOutCubic.transform(t);
-    final iconSize = lerpDouble(46, 34, smoothT)!;
     final titleSize = lerpDouble(24, 18, smoothT)!;
     final blurSigma = lerpDouble(0, 24, smoothT)!;
 
@@ -1104,15 +1087,6 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
           ),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(lerpDouble(14, 10, smoothT)!),
-                child: Image.asset(
-                  'assets/icon/geeby_icon.png',
-                  width: iconSize,
-                  height: iconSize,
-                ),
-              ),
-              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1124,34 +1098,25 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                         opacity: (1.0 - (smoothT / 0.85)).clamp(0.0, 1.0),
                         child: SizedBox(
                           height: lerpDouble(18, 0, smoothT),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                greetingIcon,
-                                size: 12.5,
-                                color: GeebyColors.sandGold,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                greetingText,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.6),
-                                    ),
-                              ),
-                            ],
+                          child: Text(
+                            greetingText,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface
+                                      .withValues(alpha: 0.56),
+                                ),
                           ),
                         ),
                       ),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
                           appName,
@@ -1162,6 +1127,15 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                                 fontSize: titleSize,
                                 fontWeight: FontWeight.w800,
                               ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          appName == 'Geeby' ? 'جيبي' : 'Geeby',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: accent,
+                          ),
                         ),
                         // Compact live monthly spend pill glides in when scrolled!
                         if (smoothT > 0.25) ...[
@@ -1177,14 +1151,16 @@ class _GeebyScrollHeaderDelegate extends SliverPersistentHeaderDelegate {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: accent.withValues(alpha: 0.14),
+                                  color: isDark
+                                      ? const Color(0xFF003824)
+                                      : GeebyColors.emeraldTint,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: AnimatedAmountText(
                                   amount: monthlyExpenses,
                                   blurred: privacyBlurred,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.w800,
                                     color: accent,
                                   ),

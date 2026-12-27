@@ -22,13 +22,12 @@ class LiquidGlassBackdrop extends StatelessWidget {
   }
 }
 
-/// Crisp, solid architectural card surface with hairline border (R-10, R-12).
-/// Glass blur is reserved strictly for floating overlays (Dock, Header, Sheets).
+/// Crisp, solid architectural card surface with 1px hairline border (Stitch system).
 class LiquidGlassCard extends StatelessWidget {
   const LiquidGlassCard({
     super.key,
     required this.child,
-    this.borderRadius = 22,
+    this.borderRadius = 20,
     this.blur = 0,
     this.padding,
     this.tintColor,
@@ -57,18 +56,16 @@ class LiquidGlassCard extends StatelessWidget {
             (isDark ? GeebyColors.darkCard : GeebyColors.lightCard),
         border: Border.all(
           color: borderColor ??
-              (isDark
-                  ? Colors.white.withValues(alpha: 0.075)
-                  : const Color(0xFFE6E9F2)),
-          width: 0.9,
+              (isDark ? GeebyColors.darkBorder : GeebyColors.lightBorder),
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: shadowOpacity ?? (isDark ? 0.16 : 0.032),
+            color: GeebyColors.emeraldDeep.withValues(
+              alpha: shadowOpacity ?? (isDark ? 0.14 : 0.035),
             ),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
@@ -441,21 +438,23 @@ class _SquircleIconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: 30,
-        height: 30,
+        width: 32,
+        height: 32,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: color.withValues(alpha: 0.22),
-            width: 0.7,
-          ),
         ),
-        child: Icon(icon, size: 14.5, color: color),
+        child: Icon(
+          icon,
+          size: 16.5,
+          color: (isDark ? Colors.white : GeebyColors.emeraldDeep)
+              .withValues(alpha: 0.56),
+        ),
       ),
     );
   }

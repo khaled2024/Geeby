@@ -115,70 +115,46 @@ class _TransactionsTabState extends State<TransactionsTab> {
                 ),
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.accountsLog,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      fontSize: 12.5,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.58),
-                                    ),
+                    Text(
+                      s.transactionsTitle,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            s.transactionsTitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                          ),
-                        ],
-                      ),
                     ),
+                    const SizedBox(width: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
+                        horizontal: 10,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.14),
+                        color: isDark ? GeebyColors.darkCard : Colors.white,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                          color: accent.withValues(alpha: 0.28),
-                          width: 0.8,
+                          color: isDark
+                              ? GeebyColors.darkBorder
+                              : GeebyColors.lightBorder,
+                          width: 1.0,
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            CupertinoIcons.layers_alt_fill,
-                            size: 14,
-                            color: accent,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            s.txCountLabel(filtered.length),
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: accent,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        '${filtered.length}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.72),
+                        ),
                       ),
                     ),
                   ],
-                ).animate().fadeIn(duration: 340.ms).slideY(begin: -0.05),
+                ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.04),
               ),
             ),
 
@@ -237,13 +213,17 @@ class _TransactionsTabState extends State<TransactionsTab> {
                 child: Column(
                   children: [
                     Container(
-                      height: 44,
+                      height: 46,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.07)
-                            : Colors.black.withValues(alpha: 0.045),
-                        borderRadius: BorderRadius.circular(14),
+                        color: isDark ? GeebyColors.darkCard : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? GeebyColors.darkBorder
+                              : GeebyColors.lightBorder,
+                          width: 1.0,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -497,12 +477,11 @@ class _TransactionsTabState extends State<TransactionsTab> {
                                   Text(
                                     '-${formatMoney(dayExpense, isEnglish: s.isEnglish)}',
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.55),
+                                      color: isDark
+                                          ? GeebyColors.expenseDark
+                                          : GeebyColors.expenseLight,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures(),
                                       ],
@@ -735,6 +714,7 @@ class _SummaryCol extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
+                  color: dotColor,
                 ),
           ),
         ],
@@ -778,10 +758,14 @@ class _FilterChipItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? activeBg
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.045)),
+                : (isDark ? GeebyColors.darkCard : Colors.white),
             borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected
+                  ? Colors.transparent
+                  : (isDark ? GeebyColors.darkBorder : GeebyColors.lightBorder),
+              width: 1.0,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

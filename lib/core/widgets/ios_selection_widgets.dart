@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,93 +24,87 @@ class GeebySlidingSegment<T extends Object> extends StatelessWidget {
     final keys = values.keys.toList();
     final selectedIndex = keys.indexOf(selected).clamp(0, keys.length - 1);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          height: 44,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0x3D767680) : const Color(0x1F767680),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final itemWidth = constraints.maxWidth / keys.length;
-              return Stack(
-                children: [
-                  AnimatedPositionedDirectional(
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutCubic,
-                    start: itemWidth * selectedIndex,
-                    top: 0,
-                    bottom: 0,
-                    width: itemWidth,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF636366) : Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black
-                                .withValues(alpha: isDark ? 0.25 : 0.08),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF222638) : const Color(0xFFE9ECF2),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final itemWidth = constraints.maxWidth / keys.length;
+          return Stack(
+            children: [
+              AnimatedPositionedDirectional(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                start: itemWidth * selectedIndex,
+                top: 0,
+                bottom: 0,
+                width: itemWidth,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? GeebyColors.darkCard : Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: GeebyColors.emeraldDeep
+                            .withValues(alpha: isDark ? 0.24 : 0.06),
+                        blurRadius: 6,
+                        offset: const Offset(0, 1),
                       ),
-                    ),
+                    ],
                   ),
-                  Row(
-                    children: keys.map((key) {
-                      final isSelected = key == selected;
-                      return Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            if (key != selected) {
-                              HapticFeedback.selectionClick();
-                              onChanged(key);
-                            }
-                          },
-                          child: Center(
-                            child: AnimatedDefaultTextStyle(
-                              duration: const Duration(milliseconds: 200),
-                              style: TextStyle(
-                                fontFamily: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.fontFamily,
-                                fontSize: 13.5,
-                                fontWeight: isSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? (isDark
-                                        ? Colors.white
-                                        : const Color(0xFF0A2E2A))
-                                    : Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: 0.62),
-                              ),
-                              child: Text(
-                                values[key]!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
+                ),
+              ),
+              Row(
+                children: keys.map((key) {
+                  final isSelected = key == selected;
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (key != selected) {
+                          HapticFeedback.selectionClick();
+                          onChanged(key);
+                        }
+                      },
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 180),
+                          style: TextStyle(
+                            fontFamily: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.fontFamily,
+                            fontSize: 13.5,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? (isDark
+                                    ? Colors.white
+                                    : GeebyColors.emeraldDeep)
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.56),
+                          ),
+                          child: Text(
+                            values[key]!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -139,13 +131,11 @@ class GeebyPillChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeBg =
-        isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+        isDark ? GeebyColors.mintGlow : GeebyColors.emeraldDeep;
     final activeFg = isDark ? GeebyColors.emeraldDeep : Colors.white;
-    final inactiveBg = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.045);
+    final inactiveBg = isDark ? GeebyColors.darkCard : Colors.white;
     final inactiveFg =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.78);
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.80);
 
     return GestureDetector(
       onTap: () {
@@ -153,7 +143,7 @@ class GeebyPillChip extends StatelessWidget {
         onTap();
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: const Duration(milliseconds: 160),
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
@@ -162,20 +152,9 @@ class GeebyPillChip extends StatelessWidget {
           border: Border.all(
             color: selected
                 ? Colors.transparent
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.05)),
-            width: 0.6,
+                : (isDark ? GeebyColors.darkBorder : GeebyColors.lightBorder),
+            width: 1.0,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: activeBg.withValues(alpha: isDark ? 0.24 : 0.20),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -226,7 +205,7 @@ class _GeebyPrimaryButtonState extends State<GeebyPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final bg = isDark ? GeebyColors.mintGlow : GeebyColors.emeraldDeep;
     final fg = isDark ? GeebyColors.emeraldDeep : Colors.white;
 
     return GestureDetector(
@@ -239,15 +218,15 @@ class _GeebyPrimaryButtonState extends State<GeebyPrimaryButton> {
         widget.onPressed();
       },
       child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 130),
+        scale: _pressed ? 0.98 : 1.0,
+        duration: const Duration(milliseconds: 120),
         curve: Curves.easeOutCubic,
         child: Container(
           width: double.infinity,
           height: 54,
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(999),
 
           ),
           child: Row(

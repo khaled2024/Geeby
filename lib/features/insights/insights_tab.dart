@@ -200,32 +200,23 @@ class _InsightsTabState extends State<InsightsTab> {
                     );
                   },
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : const Color(0xFF141826),
-                      borderRadius: BorderRadius.circular(12),
+                          ? GeebyColors.mintGlow
+                          : GeebyColors.emeraldDeep,
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          CupertinoIcons.chart_bar_square_fill,
-                          size: 14,
-                          color: GeebyColors.sandGold,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          s.monthlyWrapped,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      s.monthlyWrapped,
+                      style: TextStyle(
+                        color: isDark ? GeebyColors.emeraldDeep : Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -369,10 +360,14 @@ class _InsightsTabState extends State<InsightsTab> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: (momPct != null && momPct > 0
-                                  ? GeebyColors.expenseLight
-                                  : GeebyColors.incomeLight)
-                              .withValues(alpha: 0.12),
+                          color: momPct != null && momPct > 0
+                              ? (isDark
+                                  ? GeebyColors.expenseDark
+                                      .withValues(alpha: 0.16)
+                                  : GeebyColors.expenseTint)
+                              : (isDark
+                                  ? const Color(0xFF003824)
+                                  : GeebyColors.incomeTint),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -389,8 +384,12 @@ class _InsightsTabState extends State<InsightsTab> {
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: momPct != null && momPct > 0
-                                ? GeebyColors.expenseLight
-                                : GeebyColors.incomeLight,
+                                ? (isDark
+                                    ? GeebyColors.expenseDark
+                                    : GeebyColors.expenseLight)
+                                : (isDark
+                                    ? GeebyColors.incomeDark
+                                    : GeebyColors.incomeLight),
                           ),
                         ),
                       ),
@@ -490,19 +489,19 @@ class _InsightsTabState extends State<InsightsTab> {
                             isCurved: true,
                             curveSmoothness: 0.34,
                             preventCurveOverShooting: true,
-                            barWidth: 3.2,
-                            gradient: LinearGradient(
-                              colors: [accent, const Color(0xFF8B5CF6)],
-                            ),
+                            barWidth: 2.8,
+                            color: accent,
                             dotData: FlDotData(
                               show: true,
                               checkToShowDot: (spot, _) => spot.y > 0,
                               getDotPainter: (spot, _, _, _) =>
                                   FlDotCirclePainter(
-                                radius: 4.5,
-                                color: Colors.white,
+                                radius: 4.0,
+                                color: isDark
+                                    ? Colors.white
+                                    : GeebyColors.emeraldDeep,
                                 strokeWidth: 2.5,
-                                strokeColor: accent,
+                                strokeColor: Colors.white,
                               ),
                             ),
                             belowBarData: BarAreaData(
@@ -511,7 +510,7 @@ class _InsightsTabState extends State<InsightsTab> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  accent.withValues(alpha: 0.24),
+                                  accent.withValues(alpha: 0.18),
                                   accent.withValues(alpha: 0.0),
                                 ],
                               ),

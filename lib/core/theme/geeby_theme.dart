@@ -12,39 +12,50 @@ enum GeebyFont {
   final String label;
 }
 
-/// Radical new Geeby visual identity: "Midnight Obsidian & Indigo / Champagne"
-/// Inspired by Copilot Money, Revolut Ultra, and Apple Wallet.
+/// Geeby Quiet Luxury Egyptian Fintech Design System (from Stitch).
+/// Anchored on Deep Obsidian Ink (#111420), Forest Emerald (#0F8A5F),
+/// and Warm Champagne Gold (#D9A03B) on a crisp #F6F7F9 canvas.
 class GeebyColors {
   GeebyColors._();
 
-  // Brand accents (vibrant & luminous)
-  static const emeraldDeep = Color(0xFF0B0D14);
-  static const emeraldPrimary = Color(0xFF4F5BFF); // Luminous Electric Indigo
-  static const mintGlow = Color(0xFF7B88FF); // Bright Periwinkle-Indigo
-  static const sandGold = Color(0xFFF5B74F); // Radiant Warm Gold
+  // Brand anchors (Stitch Quiet Luxury)
+  static const emeraldDeep = Color(0xFF111420); // Obsidian Ink
+  static const emeraldPrimary = Color(0xFF0F8A5F); // Deep Forest Emerald
+  static const mintGlow = Color(0xFF36A375); // Dark-mode Forest Emerald
+  static const sandGold = Color(0xFFD9A03B); // Warm Champagne Gold
 
-  // Light Mode: Bright Luminous Apple White
-  static const lightBg = Color(0xFFF8F9FD);
+  // Tints & surfaces
+  static const emeraldTint = Color(0xFFE7F4EA);
+  static const onEmeraldTint = Color(0xFF003824);
+  static const goldTint = Color(0xFFFFEEDA);
+  static const onGoldTint = Color(0xFF432C00);
+  static const obsidianSurface = Color(0xFF1D2133);
+
+  // Light Mode: Crisp Apple Alabaster + Solid White Cards
+  static const lightBg = Color(0xFFF6F7F9);
   static const lightCard = Color(0xFFFFFFFF);
-  static const lightBorder = Color(0xFFEAECEF);
+  static const lightBorder = Color(0xFFE6E9F0);
 
-  // Dark Mode: Velvety Midnight Obsidian
-  static const darkBg = Color(0xFF0B0D14);
-  static const darkCard = Color(0xFF141824);
-  static const darkBorder = Color(0xFF23283B);
+  // Dark Mode: Deep Obsidian Ink
+  static const darkBg = Color(0xFF111420);
+  static const darkCard = Color(0xFF181B27);
+  static const darkBorder = Color(0xFF2D303D);
 
-  // Semantic colors (calm & unmistakable)
-  static const expenseLight = Color(0xFFE5485A);
-  static const expenseDark = Color(0xFFFF6B7A);
+  // Semantic colors (strictly financial meaning)
+  static const expenseLight = Color(0xFFB4233A);
+  static const expenseDark = Color(0xFFE5485A);
+  static const expenseTint = Color(0xFFFFEDEC);
 
-  static const incomeLight = Color(0xFF18A979);
-  static const incomeDark = Color(0xFF3CE0B0);
+  static const incomeLight = Color(0xFF006C4B);
+  static const incomeDark = Color(0xFF18A979);
+  static const incomeTint = Color(0xFFBDFFDD);
 
-  static const selfTransferLight = Color(0xFF3B82F6);
-  static const selfTransferDark = Color(0xFF60B5FF);
+  static const selfTransferLight = Color(0xFF005AC2);
+  static const selfTransferDark = Color(0xFF3B82F6);
+  static const selfTransferTint = Color(0xFFEDF0FF);
 
-  static const reviewLight = Color(0xFFE5921A);
-  static const reviewDark = Color(0xFFFFB547);
+  static const reviewLight = Color(0xFFD9A03B);
+  static const reviewDark = Color(0xFFD9A03B);
 }
 
 class GeebyTheme {

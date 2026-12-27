@@ -247,36 +247,47 @@ class TransactionTileCard extends StatelessWidget {
     final timeLabel =
         DateFormat('d MMM • h:mm a', s.localeTag).format(tx.timestamp);
 
+    final tileIconBg = switch (dir) {
+      TransactionDirection.income =>
+        isDark ? const Color(0xFF003824) : GeebyColors.incomeTint,
+      TransactionDirection.selfTransfer =>
+        isDark ? const Color(0xFF1A2644) : GeebyColors.selfTransferTint,
+      TransactionDirection.expense =>
+        isDark ? const Color(0xFF222638) : GeebyColors.lightBg,
+    };
+    final tileIconColor = switch (dir) {
+      TransactionDirection.income =>
+        isDark ? GeebyColors.incomeDark : GeebyColors.incomeLight,
+      TransactionDirection.selfTransfer =>
+        isDark ? GeebyColors.selfTransferDark : GeebyColors.selfTransferLight,
+      TransactionDirection.expense =>
+        isDark ? Colors.white : GeebyColors.emeraldDeep,
+    };
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
         color: Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(
-                color: category.color.withValues(alpha: isDark ? 0.22 : 0.14),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: category.color.withValues(alpha: 0.25),
-                  width: 0.6,
-                ),
+                color: isReview
+                    ? GeebyColors.goldTint
+                    : tileIconBg,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 isReview ? Icons.help_outline_rounded : category.icon,
-                color: isReview
-                    ? (isDark
-                        ? GeebyColors.reviewDark
-                        : GeebyColors.reviewLight)
-                    : category.color,
-                size: 21,
+                color: isReview ? GeebyColors.onGoldTint : tileIconColor,
+                size: 20,
               ),
             ),
-            const SizedBox(width: 13),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,6 +298,7 @@ class TransactionTileCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                   ),
                   const SizedBox(height: 4),
@@ -294,22 +306,24 @@ class TransactionTileCard extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
+                          horizontal: 7,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: isDark ? 0.16 : 0.10),
-                          borderRadius: BorderRadius.circular(8),
+                          color: isDark
+                              ? const Color(0xFF222638)
+                              : GeebyColors.lightBg,
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           sourceLabel,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Theme.of(context).colorScheme.primary,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.65),
                           ),
                         ),
                       ),
@@ -323,11 +337,11 @@ class TransactionTileCard extends StatelessWidget {
                               .textTheme
                               .bodySmall
                               ?.copyWith(
+                                fontSize: 11.5,
                                 color: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.color
-                                    ?.withValues(alpha: 0.65),
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.50),
                               ),
                         ),
                       ),

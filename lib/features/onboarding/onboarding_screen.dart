@@ -110,11 +110,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(99),
                                 color: active
-                                    ? accent
+                                    ? (isDark
+                                        ? GeebyColors.mintGlow
+                                        : GeebyColors.emeraldDeep)
                                     : Theme.of(context)
                                         .colorScheme
                                         .onSurface
-                                        .withValues(alpha: 0.14),
+                                        .withValues(alpha: 0.12),
                               ),
                             ),
                           );
@@ -183,65 +185,98 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  // ── Step 1: Welcome & Core Value Pillars ──
+  // ── Step 1: Welcome & Core Value Pillars (Stitch 1:1) ──
   Widget _buildWelcomeStep(BuildContext context, Color accent) {
+    final en = GeebyStrings.of(context).isEnglish;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       physics: const BouncingScrollPhysics(),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 102,
-            height: 102,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: GeebyColors.emeraldPrimary.withValues(alpha: 0.42),
-                  blurRadius: 34,
-                  offset: const Offset(0, 12),
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: GeebyColors.emeraldDeep,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.0),
+                  ),
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Image.asset('assets/icon/geeby_icon.png'),
-            ),
-          )
-              .animate()
-              .fadeIn(duration: 500.ms)
-              .scale(begin: const Offset(0.86, 0.86), curve: Curves.easeOutBack),
-          const SizedBox(height: 24),
+                child: const Icon(
+                  CupertinoIcons.creditcard_fill,
+                  size: 21,
+                  color: GeebyColors.incomeDark,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                en ? 'Geeby • جيبي' : 'جيبي • Geeby',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ],
+          ).animate().fadeIn(duration: 320.ms),
+          const SizedBox(height: 18),
           Text(
-            'مصاريفك تحت السيطرة\nبهدوء ومن غير مجهود',
-            textAlign: TextAlign.center,
+            en
+                ? 'Your money, tracked\nquietly on your phone.'
+                : 'مصاريفك تحت السيطرة\nبهدوء ومن غير مجهود.',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: 26,
+                  fontSize: 28,
                   fontWeight: FontWeight.w800,
-                  height: 1.3,
+                  height: 1.25,
                 ),
-          ).animate().fadeIn(delay: 120.ms).slideY(begin: 0.1, end: 0),
+          ).animate().fadeIn(delay: 80.ms).slideY(begin: 0.06, end: 0),
+          const SizedBox(height: 8),
+          Text(
+            en
+                ? 'Built for Egyptian banking and InstaPay without cloud accounts or bank logins.'
+                : 'مصمم للبنوك المصرية وInstaPay بدون حسابات سحابية أو كلمات سر بنكية.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.60),
+                ),
+          ).animate().fadeIn(delay: 130.ms),
           const SizedBox(height: 22),
           _FeatureHighlightRow(
-            icon: CupertinoIcons.sparkles,
+            icon: CupertinoIcons.chat_bubble_text_fill,
             color: accent,
-            title: 'التقاط ذكي لـ InstaPay والبنوك المصرية',
-            subtitle: 'يقرأ المبلغ والتاجر والفئة تلقائياً بدون إدخال ممل.',
-          ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.08, end: 0),
-          const SizedBox(height: 10),
+            title: en
+                ? 'Auto-capture InstaPay & Banks'
+                : 'التقاط ذكي لـ InstaPay والبنوك المصرية',
+            subtitle: en
+                ? 'Reads CIB, Banque Misr, NBE, QNB, and InstaPay alerts in Arabic or English.'
+                : 'يقرأ المبلغ والتاجر والفئة تلقائياً بدون إدخال ممل.',
+          ).animate().fadeIn(delay: 180.ms).slideY(begin: 0.06, end: 0),
+          const SizedBox(height: 12),
           _FeatureHighlightRow(
             icon: CupertinoIcons.arrow_right_arrow_left,
             color: GeebyColors.selfTransferDark,
-            title: 'فصل التحويلات الداخلية تلقائياً',
-            subtitle: 'التحويل بين حساباتك أو شحن محفظتك لا يُحسب صرفاً.',
-          ).animate().fadeIn(delay: 290.ms).slideY(begin: 0.08, end: 0),
-          const SizedBox(height: 10),
+            title: en
+                ? 'Auto-exclude Self-Transfers'
+                : 'فصل التحويلات الداخلية تلقائياً',
+            subtitle: en
+                ? 'Moving money between your own cards never inflates monthly spending.'
+                : 'التحويل بين حساباتك أو شحن محفظتك لا يُحسب صرفاً.',
+          ).animate().fadeIn(delay: 240.ms).slideY(begin: 0.06, end: 0),
+          const SizedBox(height: 12),
           _FeatureHighlightRow(
             icon: CupertinoIcons.lock_shield_fill,
-            color: GeebyColors.incomeDark,
-            title: 'خصوصية 100% على جهازك فقط',
-            subtitle: 'بدون ربط بنكي وبدون سيرفرات خارجية — بياناتك ملكك.',
-          ).animate().fadeIn(delay: 380.ms).slideY(begin: 0.08, end: 0),
+            color: isDark ? Colors.white : GeebyColors.emeraldDeep,
+            title: en ? '100% Local Privacy' : 'خصوصية 100% على جهازك فقط',
+            subtitle: en
+                ? 'Everything stays in your encrypted device vault. Zero servers, zero ads.'
+                : 'بدون ربط بنكي وبدون سيرفرات خارجية — بياناتك ملكك.',
+          ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.06, end: 0),
         ],
       ),
     );
@@ -277,28 +312,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 18),
 
-          // Live Luxury Preview Card
+          // Live Obsidian Preview Card (Stitch style)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: const LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [
-                  Color(0xFF5B6BFF),
-                  Color(0xFF3A3FB8),
-                  Color(0xFF1E1F66),
-                ],
+              borderRadius: BorderRadius.circular(24),
+              color: GeebyColors.emeraldDeep,
+              border: Border.all(
+                color: const Color(0xFF2D303D),
+                width: 0.9,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF5B6BFF).withValues(alpha: 0.34),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

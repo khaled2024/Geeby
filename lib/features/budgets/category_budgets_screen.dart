@@ -37,26 +37,47 @@ class CategoryBudgetsScreen extends StatelessWidget {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                     child: Row(
                       children: [
                         LiquidGlassCircleButton(
                           icon: s.backChevron,
                           onTap: () => Navigator.pop(context),
                         ),
-                        const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            s.isEnglish ? 'Category Budgets' : 'ميزانيات الفئات',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                          child: Column(
+                            children: [
+                              Text(
+                                s.isEnglish
+                                    ? 'Category Budgets'
+                                    : 'ميزانيات الفئات',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              Text(
+                                s.isEnglish
+                                    ? 'ميزانيات الفئات'
+                                    : 'Category Budgets',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontSize: 11,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.50),
+                                    ),
+                              ),
+                            ],
                           ),
                         ),
+                        const SizedBox(width: 40),
                       ],
                     ),
                   ),
@@ -145,11 +166,18 @@ class CategoryBudgetsScreen extends StatelessWidget {
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 10,
-                                          vertical: 4,
+                                          vertical: 5,
                                         ),
                                         decoration: BoxDecoration(
-                                          color:
-                                              barColor.withValues(alpha: 0.16),
+                                          color: isOver
+                                              ? (isDark
+                                                  ? GeebyColors.expenseDark
+                                                      .withValues(alpha: 0.18)
+                                                  : GeebyColors.expenseTint)
+                                              : (isDark
+                                                  ? GeebyColors.sandGold
+                                                      .withValues(alpha: 0.18)
+                                                  : GeebyColors.goldTint),
                                           borderRadius:
                                               BorderRadius.circular(99),
                                         ),
@@ -164,8 +192,23 @@ class CategoryBudgetsScreen extends StatelessWidget {
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
-                                            color: barColor,
+                                            color: isOver
+                                                ? (isDark
+                                                    ? GeebyColors.expenseDark
+                                                    : GeebyColors.expenseLight)
+                                                : (isDark
+                                                    ? GeebyColors.sandGold
+                                                    : GeebyColors.onGoldTint),
                                           ),
+                                        ),
+                                      )
+                                    else if (limit != null)
+                                      Text(
+                                        '${(ratio * 100).round()}%',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          color: accent,
                                         ),
                                       )
                                     else

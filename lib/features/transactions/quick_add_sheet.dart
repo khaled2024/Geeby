@@ -135,18 +135,18 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
       key: const ValueKey('paste'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // On-device Apple Vision OCR Receipt Scanner button
+        // On-device Apple Vision OCR Receipt Scanner button (Stitch style)
         GestureDetector(
           onTap: _scanningReceipt ? null : _pickAndScanReceipt,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
+              color: isDark ? GeebyColors.darkCard : Colors.white,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: accent.withValues(alpha: 0.28),
-                width: 0.8,
+                color: isDark ? GeebyColors.darkBorder : GeebyColors.lightBorder,
+                width: 1.0,
               ),
             ),
             child: Row(
@@ -165,12 +165,12 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
                   _scanningReceipt
                       ? (en ? 'Scanning receipt...' : 'جاري قراءة صورة الإيصال...')
                       : (en
-                          ? 'Scan InstaPay or Bank Receipt (OCR)'
+                          ? 'Scan Receipt Image (OCR)'
                           : 'مسح صورة إيصال InstaPay أو بنك (OCR)'),
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: accent,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ],

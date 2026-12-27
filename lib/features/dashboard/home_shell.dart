@@ -296,44 +296,35 @@ class _ComposeGlassOrbState extends State<_ComposeGlassOrb> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _pressed ? 0.88 : 1.0,
-        duration: const Duration(milliseconds: 140),
+        scale: _pressed ? 0.90 : 1.0,
+        duration: const Duration(milliseconds: 120),
         curve: Curves.easeOutCubic,
         child: Container(
-          width: 60,
-          height: 60,
+          width: 56,
+          height: 56,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                GeebyColors.mintGlow,
-                GeebyColors.emeraldPrimary,
-              ],
-            ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.35),
-              width: 0.9,
-            ),
+            color: isDark ? GeebyColors.mintGlow : GeebyColors.emeraldDeep,
             boxShadow: [
               BoxShadow(
-                color: GeebyColors.emeraldPrimary.withValues(alpha: 0.42),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                color: GeebyColors.emeraldDeep
+                    .withValues(alpha: isDark ? 0.35 : 0.22),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-          child: const Icon(
+          child: Icon(
             CupertinoIcons.plus,
-            color: Colors.white,
-            size: 26,
+            color: isDark ? GeebyColors.emeraldDeep : Colors.white,
+            size: 24,
           ),
         ),
       ),
@@ -359,61 +350,45 @@ class _DockItem extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor =
         isDark ? GeebyColors.mintGlow : GeebyColors.emeraldPrimary;
+    final activeBg =
+        isDark ? const Color(0xFF003824) : GeebyColors.emeraldTint;
     final inactiveColor =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.50);
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.52);
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal: active ? 14 : 10,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color:
-              active ? activeColor.withValues(alpha: 0.16) : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
-          border: active
-              ? Border.all(
-                  color: activeColor.withValues(alpha: 0.26),
-                  width: 0.6,
-                )
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedScale(
-              scale: active ? 1.08 : 0.96,
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutBack,
-              child: Icon(
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          decoration: BoxDecoration(
+            color: active ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
                 icon,
-                size: 21,
+                size: 19,
                 color: active ? activeColor : inactiveColor,
               ),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              child: active
-                  ? Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 6),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: activeColor,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? activeColor : inactiveColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

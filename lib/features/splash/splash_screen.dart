@@ -107,14 +107,14 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                   end: Alignment.bottomCenter,
                   colors: isDark
                       ? const [
-                          Color(0xFF0E1222),
-                          Color(0xFF141A33),
-                          Color(0xFF0B0E1A),
+                          Color(0xFF111420),
+                          Color(0xFF181B27),
+                          Color(0xFF111420),
                         ]
                       : const [
-                          Color(0xFFF6F7FF),
+                          Color(0xFFF6F7F9),
                           Color(0xFFFFFFFF),
-                          Color(0xFFF2F4FF),
+                          Color(0xFFF6F7F9),
                         ],
                 ),
               ),
@@ -126,8 +126,8 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                     right: -90,
                     child: _SoftAuroraOrb(
                       size: 300,
-                      color: const Color(0xFF5B6BFF)
-                          .withValues(alpha: isDark ? 0.24 : 0.13),
+                      color: GeebyColors.emeraldPrimary
+                          .withValues(alpha: isDark ? 0.18 : 0.10),
                     ),
                   ),
                   Positioned(
@@ -172,7 +172,7 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                     opacity: nodeOpacity,
                                     scale: 1.0 - converge * 0.45,
                                     icon: CupertinoIcons.bolt_fill,
-                                    color: const Color(0xFF4F5BFF),
+                                    color: GeebyColors.emeraldPrimary,
                                     isDark: isDark,
                                   ),
                                   _ConvergingNode(
@@ -216,19 +216,18 @@ class _GeebySplashScreenState extends State<GeebySplashScreen>
                                           border: Border.all(
                                             color: isDark
                                                 ? Colors.white
-                                                    .withValues(alpha: 0.22)
-                                                : const Color(0xFF4F5BFF)
-                                                    .withValues(alpha: 0.16),
+                                                    .withValues(alpha: 0.16)
+                                                : GeebyColors.lightBorder,
                                             width: 1.1,
                                           ),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: const Color(0xFF4F5BFF)
+                                              color: GeebyColors.emeraldDeep
                                                   .withValues(
-                                                alpha: isDark ? 0.36 : 0.22,
+                                                alpha: isDark ? 0.36 : 0.12,
                                               ),
-                                              blurRadius: 34,
-                                              offset: const Offset(0, 14),
+                                              blurRadius: 24,
+                                              offset: const Offset(0, 10),
                                             ),
                                           ],
                                         ),
