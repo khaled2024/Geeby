@@ -44,7 +44,11 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>يستخدم جيبي مكتبة الصور لقراءة صور إيصالات InstaPay والبنوك محلياً على جهازك فقط.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>يستخدم جيبي الكاميرا لتصوير الإيصالات واستخراج المبلغ تلقائياً محلياً.</string>
+	<string>يستخدم جَيْبي الكاميرا لتصوير الإيصالات واستخراج المبلغ تلقائياً محلياً.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يستخدم جَيْبي الميكروفون لتسجيل مصاريفك السريعة بالصوت محلياً على جهازك.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>يستخدم جَيْبي التعرف على الصوت لتحويل كلامك إلى معاملة مالية محلياً بدون إرسال بيانات.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

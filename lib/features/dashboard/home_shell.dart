@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -11,12 +12,14 @@ import '../../core/parser/parsed_transaction.dart';
 import '../../core/theme/geeby_theme.dart';
 import '../../core/widgets/calm_animated_widgets.dart';
 import '../../core/widgets/liquid_glass_widgets.dart';
+import '../assistant/ask_ai_sheet.dart';
 import '../insights/insights_tab.dart';
 import '../settings/settings_tab.dart';
 import '../transactions/cubit/geeby_cubit.dart';
 import '../transactions/cubit/geeby_state.dart';
 import '../transactions/quick_add_sheet.dart';
 import '../transactions/transactions_tab.dart';
+import '../voice/voice_quick_add_sheet.dart';
 import 'dashboard_tab.dart';
 
 class HomeShell extends StatefulWidget {
@@ -26,20 +29,44 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+class _HomeShellState extends State<HomeShell>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int _tabIndex = 0;
   int _previousTabIndex = 0;
   String? _toastMessage;
   Timer? _toastTimer;
+  late final AnimationController _dialCtrl;
+  bool _dialOpen = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _dialCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
+      reverseDuration: const Duration(milliseconds: 220),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPendingShortcutAction();
       context.read<GeebyCubit>().syncHomeWidget();
     });
+  }
+
+  void _toggleDial() {
+    HapticFeedback.lightImpact();
+    setState(() => _dialOpen = !_dialOpen);
+    if (_dialOpen) {
+      _dialCtrl.forward();
+    } else {
+      _dialCtrl.reverse();
+    }
+  }
+
+  void _closeDial() {
+    if (!_dialOpen) return;
+    setState(() => _dialOpen = false);
+    _dialCtrl.reverse();
   }
 
   Future<void> _checkPendingShortcutAction() async {
@@ -57,6 +84,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _toastTimer?.cancel();
+    _dialCtrl.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -92,7 +120,32 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
+  void _openVoiceAdd() {
+    HapticFeedback.mediumImpact();
+    showGeebyGlassSheet<void>(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: context.read<GeebyCubit>(),
+        child: VoiceQuickAddSheet(
+          onFallbackToPaste: () => _openQuickAdd(initialTab: 0),
+        ),
+      ),
+    );
+  }
+
+  void _openAskAi() {
+    HapticFeedback.lightImpact();
+    showGeebyGlassSheet<void>(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: context.read<GeebyCubit>(),
+        child: const AskAiSheet(),
+      ),
+    );
+  }
+
   void _selectTab(int index) {
+    _closeDial();
     if (_tabIndex == index) return;
     HapticFeedback.selectionClick();
     setState(() {
@@ -159,6 +212,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           onOpenTransactions: () => _selectTab(1),
                           onOpenSmartPaste: () => _openQuickAdd(initialTab: 0),
                           onOpenManualAdd: () => _openQuickAdd(initialTab: 1),
+                          onOpenAskAi: _openAskAi,
                         ),
                       1 => const TransactionsTab(),
                       2 => const InsightsTab(),
@@ -221,7 +275,34 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   },
                 ),
 
-                // Floating Glass Pill Dock (4 tabs) + Separate Glowing + Orb at the end
+                // Warm Frosted Scrim behind Dock & Radial Fan Arc when open
+                AnimatedBuilder(
+                  animation: _dialCtrl,
+                  builder: (_, _) {
+                    final v = _dialCtrl.value;
+                    if (v <= 0.01) {
+                      return const SizedBox.shrink();
+                    }
+                    return Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _closeDial,
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(
+                            sigmaX: 4.5 * v,
+                            sigmaY: 4.5 * v,
+                          ),
+                          child: ColoredBox(
+                            color: const Color(0xFF141210)
+                                .withValues(alpha: (isDark ? 0.42 : 0.28) * v),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                // Floating Glass Pill Dock (4 tabs) + Separate + Orb at the end
                 Positioned(
                   left: 18,
                   right: 18,
@@ -283,12 +364,107 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       ),
                       const SizedBox(width: 12),
                       _ComposeGlassOrb(
-                        onTap: () => _openQuickAdd(initialTab: 1),
+                        isOpen: _dialOpen,
+                        onTap: _toggleDial,
+                        onLongPress: _openVoiceAdd,
                       ),
                     ],
                   ),
                 ),
-              ],
+
+                // Radial Fan Arc (Option 2: Real Positioned bounds so hit-testing works 100%)
+                AnimatedBuilder(
+                  animation: _dialCtrl,
+                  builder: (context, _) {
+                    if (_dialCtrl.value <= 0.01) {
+                      return const SizedBox.shrink();
+                    }
+                    final dockBottom = math.max(
+                      16.0,
+                      MediaQuery.of(context).padding.bottom + 6,
+                    );
+                    final voiceT = CurvedAnimation(
+                      parent: _dialCtrl,
+                      curve: const Interval(
+                        0.0,
+                        0.82,
+                        curve: Curves.easeOutBack,
+                      ),
+                      reverseCurve: Curves.easeInCubic,
+                    ).value;
+
+                    final manualT = CurvedAnimation(
+                      parent: _dialCtrl,
+                      curve: const Interval(
+                        0.10,
+                        1.0,
+                        curve: Curves.easeOutBack,
+                      ),
+                      reverseCurve: Curves.easeInCubic,
+                    ).value;
+
+                    return Positioned.fill(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Top Arc Item: Manual Entry
+                          Positioned.directional(
+                            textDirection: Directionality.of(context),
+                            end: 22,
+                            bottom: dockBottom + 4 + (134.0 * manualT),
+                            child: Opacity(
+                              opacity: manualT.clamp(0.0, 1.0),
+                              child: Transform.scale(
+                                scale: (0.55 + 0.45 * manualT).clamp(0.2, 1.08),
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: _RadialFanAction(
+                                  label: s.isEnglish
+                                      ? 'Manual Entry'
+                                      : 'إضافة يدوي',
+                                  icon: CupertinoIcons.pencil,
+                                  circleColor: GeebyColors.ink(isDark),
+                                  iconColor: isDark
+                                      ? GeebyColors.darkBg
+                                      : GeebyColors.lightCard,
+                                  isDark: isDark,
+                                  onTap: () {
+                                    _closeDial();
+                                    _openQuickAdd(initialTab: 1);
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Diagonal Arc Item: Voice Quick Add
+                          Positioned.directional(
+                            textDirection: Directionality.of(context),
+                            end: 22 + (16.0 * voiceT),
+                            bottom: dockBottom + 4 + (74.0 * voiceT),
+                            child: Opacity(
+                              opacity: voiceT.clamp(0.0, 1.0),
+                              child: Transform.scale(
+                                scale: (0.55 + 0.45 * voiceT).clamp(0.2, 1.08),
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: _RadialFanAction(
+                                  label: s.isEnglish ? 'Voice' : 'بالصوت',
+                                  icon: CupertinoIcons.mic_fill,
+                                  circleColor: GeebyColors.terra(isDark),
+                                  iconColor: Colors.white,
+                                  isDark: isDark,
+                                  onTap: () {
+                                    _closeDial();
+                                    _openVoiceAdd();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+        ],
             ),
         ),
       ),
@@ -297,9 +473,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 }
 
 class _ComposeGlassOrb extends StatefulWidget {
-  const _ComposeGlassOrb({required this.onTap});
+  const _ComposeGlassOrb({
+    required this.isOpen,
+    required this.onTap,
+    this.onLongPress,
+  });
 
+  final bool isOpen;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   State<_ComposeGlassOrb> createState() => _ComposeGlassOrbState();
@@ -316,29 +498,43 @@ class _ComposeGlassOrbState extends State<_ComposeGlassOrb> {
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
       onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
       child: AnimatedScale(
         scale: _pressed ? 0.90 : 1.0,
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOutCubic,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
           width: 56,
           height: 56,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: GeebyColors.ink(isDark),
+            color: widget.isOpen
+                ? GeebyColors.terra(isDark)
+                : GeebyColors.ink(isDark),
             boxShadow: [
               BoxShadow(
-                color: GeebyColors.emeraldDeep
-                    .withValues(alpha: isDark ? 0.35 : 0.18),
-                blurRadius: 12,
+                color: (widget.isOpen
+                        ? GeebyColors.terra(isDark)
+                        : GeebyColors.emeraldDeep)
+                    .withValues(alpha: isDark ? 0.35 : 0.22),
+                blurRadius: 14,
                 offset: const Offset(0, 5),
               ),
             ],
           ),
-          child: Icon(
-            CupertinoIcons.plus,
-            color: isDark ? GeebyColors.darkBg : GeebyColors.lightCard,
-            size: 24,
+          child: AnimatedRotation(
+            turns: widget.isOpen ? 0.125 : 0.0,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutBack,
+            child: Icon(
+              CupertinoIcons.plus,
+              color: widget.isOpen
+                  ? Colors.white
+                  : (isDark ? GeebyColors.darkBg : GeebyColors.lightCard),
+              size: 24,
+            ),
           ),
         ),
       ),
@@ -494,6 +690,107 @@ class _SmartClipboardBanner extends StatelessWidget {
             onTap: onDismiss,
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+class _RadialFanAction extends StatefulWidget {
+  const _RadialFanAction({
+    required this.label,
+    required this.icon,
+    required this.circleColor,
+    required this.iconColor,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color circleColor;
+  final Color iconColor;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  State<_RadialFanAction> createState() => _RadialFanActionState();
+}
+
+class _RadialFanActionState extends State<_RadialFanAction> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        widget.onTap();
+      },
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOutCubic,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.circleColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black
+                        .withValues(alpha: widget.isDark ? 0.38 : 0.18),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Icon(
+                widget.icon,
+                size: 21,
+                color: widget.iconColor,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: GeebyColors.card(widget.isDark),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: GeebyColors.border(widget.isDark),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black
+                        .withValues(alpha: widget.isDark ? 0.34 : 0.10),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                widget.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: GeebyColors.ink(widget.isDark),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

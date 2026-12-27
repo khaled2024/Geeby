@@ -32,11 +32,13 @@ class DashboardTab extends StatelessWidget {
     required this.onOpenTransactions,
     required this.onOpenSmartPaste,
     required this.onOpenManualAdd,
+    required this.onOpenAskAi,
   });
 
   final VoidCallback onOpenTransactions;
   final VoidCallback onOpenSmartPaste;
   final VoidCallback onOpenManualAdd;
+  final VoidCallback onOpenAskAi;
 
   (String text, IconData icon) _greeting(GeebyStrings s) {
     final h = DateTime.now().hour;
@@ -228,10 +230,10 @@ class DashboardTab extends StatelessWidget {
                               onTap: onOpenSmartPaste,
                             ),
                             _ActionOrb(
-                              icon: CupertinoIcons.plus_circle_fill,
-                              label: s.actionAdd,
-                              color: GeebyColors.ink(isDark),
-                              onTap: onOpenManualAdd,
+                              icon: CupertinoIcons.chat_bubble_2_fill,
+                              label: s.isEnglish ? 'Ask Money' : 'اسأل فلوسك',
+                              color: GeebyColors.sage(isDark),
+                              onTap: onOpenAskAi,
                             ),
                             _ActionOrb(
                               icon: CupertinoIcons.calendar_today,

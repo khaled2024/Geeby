@@ -11,6 +11,7 @@ import '../../core/parser/parsed_transaction.dart';
 import '../../core/theme/geeby_theme.dart';
 import '../../core/widgets/ios_selection_widgets.dart';
 import '../../core/widgets/liquid_glass_widgets.dart';
+import '../voice/voice_quick_add_sheet.dart';
 import 'cubit/geeby_cubit.dart';
 
 class QuickAddSheet extends StatefulWidget {
@@ -82,6 +83,23 @@ class _QuickAddSheetState extends State<QuickAddSheet> {
 
     return LiquidGlassSheetContainer(
       title: en ? 'Add Transaction' : 'إضافة معاملة',
+      trailingAction: LiquidGlassCircleButton(
+        icon: CupertinoIcons.mic_fill,
+        size: 32,
+        iconSize: 15,
+        iconColor: GeebyColors.terra(isDark),
+        onTap: () {
+          final cubit = context.read<GeebyCubit>();
+          Navigator.pop(context);
+          showGeebyGlassSheet<void>(
+            context: context,
+            builder: (_) => BlocProvider.value(
+              value: cubit,
+              child: const VoiceQuickAddSheet(),
+            ),
+          );
+        },
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

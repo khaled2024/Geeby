@@ -16,6 +16,7 @@ import '../../core/widgets/calm_animated_widgets.dart';
 import '../../core/widgets/geeby_animated_scenes.dart';
 import '../../core/widgets/ios_selection_widgets.dart';
 import '../../core/widgets/liquid_glass_widgets.dart';
+import '../assistant/ask_ai_sheet.dart';
 import '../transactions/cubit/geeby_cubit.dart';
 import '../transactions/cubit/geeby_state.dart';
 import 'monthly_wrapped_sheet.dart';
@@ -188,6 +189,51 @@ class _InsightsTabState extends State<InsightsTab> {
                     ],
                   ),
                 ),
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    showGeebyGlassSheet<void>(
+                      context: context,
+                      builder: (_) => BlocProvider.value(
+                        value: context.read<GeebyCubit>(),
+                        child: const AskAiSheet(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: GeebyColors.terraTint(isDark),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: GeebyColors.terra(isDark).withValues(alpha: 0.30),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          CupertinoIcons.chat_bubble_2_fill,
+                          size: 14,
+                          color: GeebyColors.terra(isDark),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          s.isEnglish ? 'Ask AI' : 'اسأل',
+                          style: TextStyle(
+                            color: GeebyColors.terra(isDark),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () {
                     HapticFeedback.lightImpact();
