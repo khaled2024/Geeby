@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geeby/core/parser/egypt_transaction_parser.dart';
-import 'package:geeby/core/parser/parsed_transaction.dart';
+import 'package:geeby/core/services/parser/egypt_transaction_parser.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
 
 void main() {
   late EgyptTransactionParser parser;

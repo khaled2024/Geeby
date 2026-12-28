@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/geeby_theme.dart';
+import 'package:geeby/core/theme/geeby_theme.dart';
 
 /// Crisp, grounded Apple/Sleek canvas without decorative AI radial orbs (R-01).
 class LiquidGlassBackdrop extends StatelessWidget {

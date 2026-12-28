@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/database/categories_catalog.dart';
-import '../../core/database/geeby_database.dart';
-import '../../core/l10n/geeby_strings.dart';
-import '../../core/parser/arabic_normalizer.dart';
-import '../../core/parser/parsed_transaction.dart';
-import '../../core/theme/geeby_theme.dart';
-import '../../core/widgets/ios_selection_widgets.dart';
-import '../../core/widgets/liquid_glass_widgets.dart';
-import 'cubit/geeby_cubit.dart';
+import 'package:geeby/core/constants/categories_catalog.dart';
+import 'package:geeby/core/data/database/geeby_database.dart';
+import 'package:geeby/core/l10n/geeby_strings.dart';
+import 'package:geeby/core/services/parser/arabic_normalizer.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
+import 'package:geeby/core/theme/geeby_theme.dart';
+import 'package:geeby/core/widgets/ios_selection_widgets.dart';
+import 'package:geeby/core/widgets/liquid_glass_widgets.dart';
+import 'package:geeby/app/cubit/geeby_cubit.dart';
 
 class TransactionDetailSheet extends StatefulWidget {
   const TransactionDetailSheet({super.key, required this.tx});

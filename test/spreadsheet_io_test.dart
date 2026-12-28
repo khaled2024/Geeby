@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geeby/core/database/geeby_database.dart';
-import 'package:geeby/core/deduplication/transaction_deduplicator.dart';
-import 'package:geeby/core/io/geeby_spreadsheet_service.dart';
+import 'package:geeby/core/data/database/geeby_database.dart';
+import 'package:geeby/core/services/deduplication/transaction_deduplicator.dart';
+import 'package:geeby/core/services/io/geeby_spreadsheet_service.dart';
 
 void main() {
   group('GeebySpreadsheetService (Phase 1)', () {

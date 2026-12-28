@@ -1,8 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geeby/core/database/geeby_database.dart';
-import 'package:geeby/core/deduplication/transaction_deduplicator.dart';
-import 'package:geeby/core/parser/egypt_transaction_parser.dart';
+import 'package:geeby/core/data/database/geeby_database.dart';
+import 'package:geeby/core/services/deduplication/transaction_deduplicator.dart';
+import 'package:geeby/core/services/parser/egypt_transaction_parser.dart';
 
 void main() {
   late GeebyDatabase db;

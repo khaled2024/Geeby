@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
-import '../../../core/deduplication/transaction_deduplicator.dart';
-import '../../../core/parser/parsed_transaction.dart';
-import '../../../core/parser/voice_phrase_parser.dart';
-import '../../transactions/cubit/geeby_cubit.dart';
-import 'voice_quick_add_state.dart';
+import 'package:geeby/core/services/deduplication/transaction_deduplicator.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
+import 'package:geeby/core/services/parser/voice_phrase_parser.dart';
+import 'package:geeby/app/cubit/geeby_cubit.dart';
+import 'package:geeby/features/voice/cubit/voice_quick_add_state.dart';
 
 class VoiceQuickAddCubit extends Cubit<VoiceQuickAddState> {
   VoiceQuickAddCubit({

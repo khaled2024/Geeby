@@ -6,15 +6,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/l10n/geeby_strings.dart';
-import '../../core/theme/geeby_theme.dart';
-import '../../core/widgets/calm_animated_widgets.dart';
-import '../../core/widgets/geeby_animated_scenes.dart';
-import '../../core/widgets/ios_selection_widgets.dart';
-import '../../core/widgets/liquid_glass_widgets.dart';
-import '../transactions/cubit/geeby_cubit.dart';
-import 'cubit/ask_ai_cubit.dart';
-import 'cubit/ask_ai_state.dart';
+import 'package:geeby/core/l10n/geeby_strings.dart';
+import 'package:geeby/core/theme/geeby_theme.dart';
+import 'package:geeby/core/widgets/calm_animated_widgets.dart';
+import 'package:geeby/core/widgets/geeby_animated_scenes.dart';
+import 'package:geeby/core/widgets/ios_selection_widgets.dart';
+import 'package:geeby/core/widgets/liquid_glass_widgets.dart';
+import 'package:geeby/app/cubit/geeby_cubit.dart';
+import 'package:geeby/features/assistant/cubit/ask_ai_cubit.dart';
+import 'package:geeby/features/assistant/cubit/ask_ai_state.dart';
 
 class AskAiSheet extends StatefulWidget {
   const AskAiSheet({super.key});

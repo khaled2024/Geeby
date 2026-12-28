@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/ai/financial_context_builder.dart';
-import '../../../core/parser/arabic_normalizer.dart';
-import '../../../core/parser/voice_phrase_parser.dart';
-import '../../transactions/cubit/geeby_cubit.dart';
-import 'ask_ai_state.dart';
+import 'package:geeby/core/services/ai/financial_context_builder.dart';
+import 'package:geeby/core/services/parser/arabic_normalizer.dart';
+import 'package:geeby/core/services/parser/voice_phrase_parser.dart';
+import 'package:geeby/app/cubit/geeby_cubit.dart';
+import 'package:geeby/features/assistant/cubit/ask_ai_state.dart';
 
 /// Optional interface for connecting an external LLM narrative provider
 /// (receives ONLY structured, non-raw-SMS JSON from [FinancialContextSnapshot]).

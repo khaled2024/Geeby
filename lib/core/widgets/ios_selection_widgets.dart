@@ -2,8 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/geeby_theme.dart';
-import 'liquid_glass_widgets.dart';
+import 'package:geeby/core/theme/geeby_theme.dart';
+import 'package:geeby/core/widgets/liquid_glass_widgets.dart';
 
 /// Silky Apple-style sliding segmented control with spring-like glide & haptics.
 class GeebySlidingSegment<T extends Object> extends StatelessWidget {

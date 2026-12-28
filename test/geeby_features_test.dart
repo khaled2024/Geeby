@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geeby/core/database/geeby_database.dart';
-import 'package:geeby/core/parser/parsed_transaction.dart';
-import 'package:geeby/features/transactions/cubit/geeby_state.dart';
+import 'package:geeby/core/data/database/geeby_database.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
+import 'package:geeby/app/cubit/geeby_state.dart';
 
 void main() {
   group('Multi-Currency FX, Safe-to-Spend, and Trips #Tags', () {
@@ -79,6 +79,33 @@ void main() {
 
       expect(state.transactionsByTag.containsKey('#سفرية_دهب'), isTrue);
       expect(state.transactionsByTag['#سفرية_دهب']!.length, 2);
+    });
+
+    test('paying a monthly subscription today rebalances daily allowance instead of zeroing it out', () {
+      final now = DateTime.now();
+      final state = GeebyState(
+        monthlyBudget: 13000,
+        transactions: [
+          Transaction(
+            id: 1,
+            amount: 2000,
+            currency: 'EGP',
+            direction: TransactionDirection.expense.index,
+            status: 'confirmed',
+            sourceName: 'CIB',
+            categoryId: 'subscriptions',
+            rawText: '',
+            confidence: 1.0,
+            timestamp: now,
+          ),
+        ],
+      );
+
+      // 13,000 - 2,000 = 11,000 free across remaining days -> safeToSpendToday > 0!
+      expect(state.freeToSpendRemaining, 11000.0);
+      expect(state.todayVariableExpensesEgp, 0.0);
+      expect(state.safeToSpendToday, greaterThan(0));
+      expect(state.isTodayAllowanceExhausted, isFalse);
     });
   });
 }

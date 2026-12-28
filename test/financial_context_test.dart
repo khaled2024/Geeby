@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geeby/core/ai/financial_context_builder.dart';
-import 'package:geeby/core/database/geeby_database.dart';
-import 'package:geeby/features/transactions/cubit/geeby_state.dart';
+import 'package:geeby/core/services/ai/financial_context_builder.dart';
+import 'package:geeby/core/data/database/geeby_database.dart';
+import 'package:geeby/app/cubit/geeby_state.dart';
 
 void main() {
   group('FinancialContextBuilder (Phase 2 — Strict Grounding)', () {

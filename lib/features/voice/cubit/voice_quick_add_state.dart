@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../core/parser/parsed_transaction.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
 
 enum VoiceQuickAddStatus {
   idle,

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../core/ai/financial_context_builder.dart';
-import '../../../core/parser/parsed_transaction.dart';
+import 'package:geeby/core/services/ai/financial_context_builder.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
 
 class PendingAssistantAction extends Equatable {
   const PendingAssistantAction({

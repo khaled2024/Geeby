@@ -4,12 +4,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../database/categories_catalog.dart';
-import '../database/geeby_database.dart';
-import '../l10n/geeby_strings.dart';
-import '../parser/parsed_transaction.dart';
-import '../theme/geeby_theme.dart';
-import 'liquid_glass_widgets.dart';
+import 'package:geeby/core/constants/categories_catalog.dart';
+import 'package:geeby/core/data/database/geeby_database.dart';
+import 'package:geeby/core/l10n/geeby_strings.dart';
+import 'package:geeby/core/services/parser/parsed_transaction.dart';
+import 'package:geeby/core/theme/geeby_theme.dart';
+import 'package:geeby/core/widgets/liquid_glass_widgets.dart';
 
 final _egpFormatter = NumberFormat('#,##0.##', 'en_US');
 
